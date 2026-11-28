@@ -1,0 +1,77 @@
+// Esquema base de Prisma ORM para Gestor de Gastos con IA
+// Rol 1 (Full Stack) y Rol 2 (IA y Datos) pueden extender este modelo mediante migraciones:
+//   npx prisma migrate dev --name nombre_del_cambio
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String             @id @default(uuid())
+  name         String
+  email        String             @unique
+  passwordHash String
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+  expenses     Expense[]
+  budgets      Budget[]
+  aiLogs       AiRecommendation[]
+}
+
+model Category {
+  id        String    @id @default(uuid())
+  name      String    @unique
+  icon      String?
+  color     String?
+  createdAt DateTime  @default(now())
+  expenses  Expense[]
+  budgets   Budget[]
+}
+
+model Expense {
+  id          String   @id @default(uuid())
+  amount      Decimal  @db.Decimal(12, 2)
+  description String
+  merchant    String?
+  date        DateTime @default(now())
+  receiptUrl  String?
+  aiSuggested Boolean  @default(false)
+  userId      String
+  categoryId  String
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category    Category @relation(fields: [categoryId], references: [id])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([userId, date])
+}
+
+model Budget {
+  id         String   @id @default(uuid())
+  amount     Decimal  @db.Decimal(12, 2)
+  month      Int
+  year       Int
+  userId     String
+  categoryId String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category   Category @relation(fields: [categoryId], references: [id])
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([userId, categoryId, month, year])
+}
+
+model AiRecommendation {
+  id        String   @id @default(uuid())
+  type      String   // Ej: "classification", "receipt_ocr", "monthly_summary", "alert"
+  prompt    String?
+  response  String
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+}
