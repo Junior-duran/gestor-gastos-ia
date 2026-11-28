@@ -25,7 +25,7 @@ Aplicación web integral (**Full Stack + Inteligencia Artificial + DevOps**) par
 | **Backend** | Node.js 20 + Express 4 |
 | **Base de datos y ORM** | PostgreSQL 16 + Prisma ORM |
 | **Autenticación** | JSON Web Tokens (JWT) + `bcryptjs` |
-| **Inteligencia Artificial** | Google Gemini API (`@google/generative-ai`) / compatible con OpenAI u Ollama |
+| **Inteligencia Artificial** | **Ollama** (IA local con modelos como `llama3.2` y `llama3.2-vision` / `llava`, SDK `ollama`) |
 | **Pruebas y Calidad** | Vitest, Supertest, Testing Library, ESLint 9 y Prettier |
 | **Contenedores** | Docker (multi-stage) + Docker Compose + Nginx |
 | **CI/CD y Registro** | GitHub Actions + GitHub Container Registry (GHCR) |
@@ -40,7 +40,7 @@ flowchart LR
     U["Usuario (Navegador)"] -->|"HTTP :5173"| FE["Contenedor Frontend (React + Nginx)"]
     FE -->|"REST /api"| BE["Contenedor Backend (Node.js + Express + Prisma)"]
     BE -->|"TCP :5432"| DB[("Contenedor PostgreSQL 16 + Volumen Docker")]
-    BE -->|"HTTPS (API Key segura)"| AI["Servicio IA (Google Gemini / OpenAI)"]
+    BE -->|"HTTP Local :11434"| AI["Servidor IA Local (Ollama: Llama 3.2 / Vision)"]
 ```
 
 ---
@@ -57,7 +57,7 @@ cd gestor-gastos-ia
 # 2. Crear el archivo local de variables de entorno a partir de la plantilla
 cp .env.example .env
 # (En PowerShell: Copy-Item .env.example .env)
-# Edita .env y coloca tu GEMINI_API_KEY si vas a probar funciones de IA
+# Verifica en .env la URL y el modelo local de Ollama (OLLAMA_BASE_URL y OLLAMA_MODEL)
 
 # 3. Construir y levantar todos los contenedores en segundo plano
 docker compose up --build -d
