@@ -4,11 +4,11 @@
 
 Para minimizar conflictos de fusión (`merge conflicts`) entre los tres integrantes:
 
-| Rol | Integrante | Carpetas principales | Ramas sugeridas |
+| Rol | Integrante | Carpetas principales | Rama asignada en el repo |
 |---|---|---|---|
-| **Rol 1 – Full Stack** | Alejandro Capellán | `frontend/src/`, `backend/src/routes/`, `backend/src/controllers/`, `backend/prisma/` | `feature/auth-jwt`, `feature/expenses-api`, `feature/dashboard-ui` |
-| **Rol 2 – IA y Datos** | John Alexander Cedano Reyes | `backend/src/services/ai/`, `backend/src/routes/ai*`, `backend/tests/ai*`, `docs/guion-demo.md` | `feature/ai-classification`, `feature/ai-receipt-ocr`, `feature/ai-summary` |
-| **Rol 3 – DevOps** | Junior Durán | `Dockerfile`, `docker-compose.yml`, `.github/`, `.env.example`, `docs/`, `CHANGELOG.md` | `chore/devops-setup`, `docs/architecture`, `chore/release-v1` |
+| **Rol 1 – Full Stack** | Alejandro Capellán | `frontend/src/`, `backend/src/routes/`, `backend/src/controllers/`, `backend/prisma/` | `feature/alejandro-fullstack` (y subramas `feature/*`) |
+| **Rol 2 – IA y Datos** | John Alexander Cedano Reyes | `backend/src/services/ai/`, `backend/src/routes/ai*`, `backend/tests/ai*`, `docs/guion-demo.md` | `feature/john-ia-datos` (y subramas `feature/*`) |
+| **Rol 3 – DevOps** | Junior Durán | `Dockerfile`, `docker-compose.yml`, `.github/`, `.env.example`, `docs/`, `CHANGELOG.md` | `chore/devops-setup` |
 
 ---
 
@@ -24,11 +24,14 @@ Para minimizar conflictos de fusión (`merge conflicts`) entre los tres integran
    ```bash
    cp .env.example .env
    ```
-4. Crea una rama nueva desde `main` para tu primera funcionalidad:
+4. Cambia directamente a tu rama asignada (o crea subramas `feature/...` desde `main`):
    ```bash
-   git checkout main
-   git pull origin main
-   git checkout -b feature/mi-primera-tarea
+   git fetch origin
+   # Para Alejandro (Rol 1 - Full Stack):
+   git checkout feature/alejandro-fullstack
+
+   # Para John (Rol 2 - IA y Datos):
+   git checkout feature/john-ia-datos
    ```
 
 ---
