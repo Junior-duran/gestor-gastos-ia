@@ -48,7 +48,15 @@ git push -u origin feature/nombre-de-tu-tarea
 
 5. Abre un **Pull Request** hacia `main` en GitHub, completa la plantilla de PR, verifica que el pipeline de **GitHub Actions** esté en verde y solicita la revisión de otro integrante del equipo.
 
-## 4. Variables de entorno y secretos
+## 4. Control Formal de Cambios sobre la Línea Base (FRC / RFC)
+
+Cualquier modificación que altere un **Elemento de Configuración de Software (ECS)** ya establecido en la Línea Base vigente (arquitectura, esquema base, `Dockerfile`, `docker-compose.yml`, variables `.env.example` o dependencias estructurales) debe:
+
+1. Registrarse mediante un **Formulario de Requerimiento de Cambio (FRC)** usando la plantilla de GitHub Issues (`solicitud_cambio_frc.md`) o agregando el registro en `docs/cambios/FRC-XXX-descripcion.md`.
+2. Incluir justificación, análisis de impacto y aprobación del **Comité de Control de Cambios (CCB)** conformado por los tres roles del equipo.
+3. Referenciar el código `FRC-XXX` en el Pull Request y en `CHANGELOG.md` al generar la nueva etiqueta SemVer.
+
+## 5. Variables de entorno y secretos
 
 - **Nunca** subas archivos `.env` ni claves reales de API/JWT al repositorio.
 - Si tu funcionalidad requiere una nueva variable de entorno, agrégala con un valor ficticio descriptivo en `.env.example` y avisa al responsable de **Rol 3 (DevOps)** para registrarla en **GitHub Secrets** y en el entorno de despliegue.
