@@ -1,0 +1,176 @@
+name: CI/CD Pipeline - Gestor de Gastos con IA
+
+on:
+  push:
+    branches:
+      - main
+      - 'chore/**'
+      - 'feature/**'
+      - 'fix/**'
+      - 'docs/**'
+    tags:
+      - 'v*'
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  # ============================================================================
+  # 1. Calidad de Código y Pruebas - Backend (Node.js + Express + Prisma)
+  # ============================================================================
+  backend-ci:
+    name: Backend · Lint & Tests
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - name: Descargar código fuente
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar dependencias del backend
+        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Generar cliente de Prisma ORM
+        env:
+          DATABASE_URL: postgresql://user:pass@localhost:5432/testdb?schema=public
+        run: npm run prisma:generate
+
+      - name: Revisión de estilo (ESLint + Prettier)
+        run: |
+          npm run lint
+          npm run format:check
+
+      - name: Ejecutar pruebas automatizadas (Vitest)
+        run: npm test
+
+  # ============================================================================
+  # 2. Calidad de Código, Pruebas y Compilación - Frontend (React + Vite)
+  # ============================================================================
+  frontend-ci:
+    name: Frontend · Lint, Tests & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+
+    steps:
+      - name: Descargar código fuente
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Instalar dependencias del frontend
+        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Revisión de estilo (ESLint + Prettier)
+        run: |
+          npm run lint
+          npm run format:check
+
+      - name: Ejecutar pruebas de componentes (Vitest)
+        run: npm test
+
+      - name: Verificar compilación de producción (Vite)
+        run: npm run build
+
+  # ============================================================================
+  # 3. Construcción de Imágenes Docker y Publicación en GHCR
+  # ============================================================================
+  docker-build-publish:
+    name: Docker · Build & Publish (GHCR)
+    needs: [backend-ci, frontend-ci]
+    runs-on: ubuntu-latest
+    env:
+      SHOULD_PUSH: ${{ github.event_name == 'push' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')) }}
+
+    steps:
+      - name: Descargar código fuente
+        uses: actions/checkout@v4
+
+      - name: Configurar Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Normalizar propietario del repositorio en minúsculas
+        id: owner
+        run: echo "lowercase=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_OUTPUT"
+
+      - name: Iniciar sesión en GitHub Container Registry (GHCR)
+        if: env.SHOULD_PUSH == 'true'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Metadatos de imagen Docker (Backend)
+        id: meta_backend
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ steps.owner.outputs.lowercase }}/gestor-gastos-ia-backend
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,prefix=sha-
+            type=semver,pattern={{version}}
+
+      - name: Construir (y publicar en main/tags) imagen Backend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./backend
+          push: ${{ env.SHOULD_PUSH == 'true' }}
+          tags: ${{ steps.meta_backend.outputs.tags }}
+          labels: ${{ steps.meta_backend.outputs.labels }}
+
+      - name: Metadatos de imagen Docker (Frontend)
+        id: meta_frontend
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/${{ steps.owner.outputs.lowercase }}/gestor-gastos-ia-frontend
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=sha,prefix=sha-
+            type=semver,pattern={{version}}
+
+      - name: Construir (y publicar en main/tags) imagen Frontend
+        uses: docker/build-push-action@v6
+        with:
+          context: ./frontend
+          push: ${{ env.SHOULD_PUSH == 'true' }}
+          tags: ${{ steps.meta_frontend.outputs.tags }}
+          labels: ${{ steps.meta_frontend.outputs.labels }}
+
+  # ============================================================================
+  # 4. Despliegue Continuo (Render / Railway mediante Webhook opcional)
+  # ============================================================================
+  deploy:
+    name: Deploy · Render / Railway
+    needs: [docker-build-publish]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Disparar webhook de despliegue si está configurado
+        env:
+          DEPLOY_WEBHOOK_URL: ${{ secrets.DEPLOY_WEBHOOK_URL }}
+        run: |
+          if [ -n "$DEPLOY_WEBHOOK_URL" ]; then
+            echo "Disparando despliegue automático en proveedor cloud..."
+            curl -fsSL -X POST "$DEPLOY_WEBHOOK_URL"
+            echo "Solicitud de despliegue enviada exitosamente."
+          else
+            echo "Nota: El secreto DEPLOY_WEBHOOK_URL aún no está configurado en GitHub Secrets."
+            echo "Las imágenes ya fueron validadas y publicadas en GHCR."
+          fi
