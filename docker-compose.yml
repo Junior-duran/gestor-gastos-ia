@@ -1,0 +1,80 @@
+# ==============================================================================
+# Docker Compose - Gestor de Gastos con Inteligencia Artificial
+# Levanta PostgreSQL, Backend (Express + Prisma) y Frontend (React + Nginx)
+# Uso:
+#   cp .env.example .env
+#   docker compose up --build -d
+# ==============================================================================
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: gestor-gastos-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-gastos_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-cambia_esta_clave_segura}
+      POSTGRES_DB: ${POSTGRES_DB:-gestor_gastos_db}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-gastos_user} -d ${POSTGRES_DB:-gestor_gastos_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: gestor-gastos-backend
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      BACKEND_PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-gastos_user}:${POSTGRES_PASSWORD:-cambia_esta_clave_segura}@db:5432/${POSTGRES_DB:-gestor_gastos_db}?schema=public
+      JWT_SECRET: ${JWT_SECRET:-dev_jwt_secret_solo_local}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
+      CORS_ORIGIN: http://localhost:${FRONTEND_PORT:-5173}
+      AI_PROVIDER: ${AI_PROVIDER:-gemini}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    ports:
+      - "${BACKEND_PORT:-4000}:4000"
+    networks:
+      - app-network
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: /api
+    container_name: gestor-gastos-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    environment:
+      BACKEND_URL: http://backend:4000
+    ports:
+      - "${FRONTEND_PORT:-5173}:80"
+    networks:
+      - app-network
+
+volumes:
+  postgres_data:
+    name: gestor_gastos_postgres_data
+
+networks:
+  app-network:
+    name: gestor_gastos_network
+    driver: bridge
