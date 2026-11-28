@@ -11,6 +11,18 @@ y este proyecto se adhiere a [Semantic Versioning (SemVer)](https://semver.org/l
 - **Rol 1 (Desarrollo Full Stack):** Autenticación JWT, CRUD de gastos/categorías/presupuestos e interfaz de usuario con gráficos.
 - **Rol 2 (IA y Datos):** Integración con API de IA (clasificación automática, lectura de tickets, resúmenes mensuales y alertas) y guion de demostración.
 
+## [0.1.1] - 2026-11-28
+
+### Added
+- Proceso formal de **Control de Cambios (FRC / RFC)**:
+  - Plantilla interactiva en GitHub Issues (`.github/ISSUE_TEMPLATE/solicitud_cambio_frc.md`).
+  - Plantilla documental en `docs/cambios/PLANTILLA-FRC.md`.
+  - Registro oficial `docs/cambios/FRC-001-migracion-ia-local-ollama.md`.
+- Creación y publicación de ramas dedicadas por rol (`feature/alejandro-fullstack` y `feature/john-ia-datos`).
+
+### Changed
+- **FRC-001:** Migración del proveedor de IA de Google Gemini API a **Ollama (IA local)** en `.env.example`, `docker-compose.yml`, `backend/package.json` y toda la documentación técnica (`README.md` y `docs/`).
+
 ## [0.1.0] - 2026-11-27
 
 ### Added

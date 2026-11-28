@@ -114,4 +114,5 @@ gestor-gastos-ia/
 2. [Configuración de Entorno, Variables y Secretos](docs/entorno-y-configuracion.md)
 3. [Pipeline CI/CD, Protección de Ramas y Guía de Despliegue](docs/despliegue-y-cicd.md)
 4. [Guía de Uso y Flujo de Colaboración del Equipo](docs/uso-y-colaboracion.md)
-5. [Guía de Contribución y Estándares de Git](CONTRIBUTING.md)
+5. [Guía de Contribución, Estándares de Git y Proceso FRC](CONTRIBUTING.md)
+6. [Registro de Solicitudes de Cambio (FRC-001: Migración a Ollama Local)](docs/cambios/FRC-001-migracion-ia-local-ollama.md)
