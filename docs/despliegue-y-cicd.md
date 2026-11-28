@@ -59,23 +59,27 @@ git push origin v0.2.0
 
 ---
 
-## 4. Guía de Despliegue en Render (o Railway)
+## 4. Guía de Despliegue (VM con Docker + Ollama o Render / Railway)
 
-### Opción A: Render con imágenes Docker / Repositorio
-1. Crea una base de datos **PostgreSQL** en Render y copia su `Internal/External Database URL`.
-2. Crea un **Web Service** para `backend` apuntando al directorio raíz `backend` (Runtime: `Docker`), y configura en *Environment Variables*:
-   - `DATABASE_URL`
-   - `JWT_SECRET`
-   - `GEMINI_API_KEY`
-   - `CORS_ORIGIN` (URL pública del servicio frontend)
-3. Crea un **Web Service** (Docker) o **Static Site** para `frontend` configurando `BACKEND_URL` con la URL pública del backend.
-4. Copia el **Deploy Hook URL** desde Render (`Settings -> Deploy Hook`) y guárdalo en GitHub (`Settings -> Secrets and variables -> Actions -> New repository secret`) con el nombre `DEPLOY_WEBHOOK_URL`.
+### Opción A: Máquina Virtual (VPS) con Docker Compose y Ollama Local (Recomendado para IA Local)
+Al usar **Ollama** como motor de IA local sin depender de APIs externas, una VM con Docker permite ejecutar PostgreSQL, Backend, Frontend y Ollama en la misma red privada:
 
-### Opción B: Máquina Virtual (VPS) con Docker Compose
 ```bash
 git clone https://github.com/Junior-duran/gestor-gastos-ia.git
 cd gestor-gastos-ia
 cp .env.example .env
-nano .env # Configurar claves reales de producción
-docker compose up --build -d
+# Configurar contraseñas seguras, JWT_SECRET y OLLAMA_BASE_URL=http://ollama:11434
+nano .env
+docker compose --profile ollama up --build -d
+docker exec -it gestor-gastos-ollama ollama pull llama3.2
 ```
+
+### Opción B: Render o Railway con Contenedores Docker
+1. Crea una base de datos **PostgreSQL** gestionada y copia su `DATABASE_URL`.
+2. Crea un **Web Service** para `backend` apuntando a `backend` (Runtime: `Docker`), y configura en *Environment Variables*:
+   - `DATABASE_URL`
+   - `JWT_SECRET`
+   - `OLLAMA_BASE_URL` y `OLLAMA_MODEL` (apuntando al servicio privado/contenedor donde corra `ollama/ollama`)
+   - `CORS_ORIGIN` (URL pública del servicio frontend)
+3. Crea un **Web Service** (Docker) o **Static Site** para `frontend` configurando `BACKEND_URL` con la URL pública del backend.
+4. Copia el **Deploy Hook URL** y guárdalo en GitHub (`Settings -> Secrets and variables -> Actions`) con el nombre `DEPLOY_WEBHOOK_URL`.

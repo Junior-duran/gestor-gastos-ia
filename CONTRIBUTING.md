@@ -5,7 +5,7 @@ Este proyecto aplica buenas prácticas de **Gestión de Configuración de Softwa
 ## 1. Estrategia de ramas (GitHub Flow)
 
 - **`main`**: Rama principal protegida. Siempre contiene una versión estable y desplegable. **Está prohibido hacer `git push` directo a `main`.**
-- **`feature/<descripcion>`**: Nuevas funcionalidades (ej. `feature/auth-jwt`, `feature/expense-crud`, `feature/gemini-receipt-ocr`).
+- **`feature/<descripcion>`**: Nuevas funcionalidades (ej. `feature/auth-jwt`, `feature/expense-crud`, `feature/ollama-receipt-ocr`).
 - **`fix/<descripcion>`**: Corrección de errores (ej. `fix/monthly-budget-total`).
 - **`docs/<descripcion>`**: Cambios exclusivos de documentación (ej. `docs/api-endpoints`).
 - **`chore/<descripcion>`**: Configuración, infraestructura, Docker o CI/CD (ej. `chore/devops-setup`).
@@ -20,7 +20,7 @@ Cada commit debe seguir la estructura:
 
 Ejemplos válidos:
 - `feat(backend): implementar registro e inicio de sesión con JWT`
-- `feat(ai): conectar servicio Gemini para clasificación de gastos`
+- `feat(ai): conectar servicio local de Ollama para clasificación de gastos`
 - `feat(frontend): crear formulario y tabla de gastos mensuales`
 - `fix(backend): validar montos negativos al registrar un gasto`
 - `chore(devops): configurar docker-compose y pipeline CI/CD`
