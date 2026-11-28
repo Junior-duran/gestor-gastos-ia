@@ -1,0 +1,36 @@
+const express = require('express');
+const cors = require('cors');
+
+const app = express();
+const corsOptions = { origin: process.env.CORS_ORIGIN || '*' };
+
+app.use(cors(corsOptions));
+app.use(express.json({ limit: '10mb' }));
+
+// Endpoint de salud para Docker Compose, Render/Railway y pruebas de CI
+app.get('/api/health', (_req, res) => {
+  res.status(200).json({
+    status: 'ok',
+    service: 'gestor-gastos-backend',
+    version: '0.1.0',
+    environment: process.env.NODE_ENV || 'development',
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// Ruta raíz informativa
+app.get('/api', (_req, res) => {
+  res.status(200).json({
+    message: 'API de Gestor de Gastos con IA operativa',
+    docs: 'Consulta /docs en el repositorio para la arquitectura y endpoints planeados',
+  });
+});
+
+// Punto de extensión para Rol 1 (Auth, Gastos, Categorías, Presupuestos)
+// y Rol 2 (Clasificación IA, Lectura de Tickets, Resúmenes y Alertas):
+// app.use('/api/auth', authRoutes);
+// app.use('/api/expenses', expenseRoutes);
+// app.use('/api/budgets', budgetRoutes);
+// app.use('/api/ai', aiRoutes);
+
+module.exports = app;
