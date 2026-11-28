@@ -8,9 +8,9 @@
 - [ ] Rol 2 – Inteligencia Artificial y Datos (`backend/` endpoints IA, prompts, pruebas IA)
 - [ ] Rol 3 – DevOps y Gestión de Configuración (Docker, CI/CD, `.env.example`, `docs/`)
 
-## Issue relacionado
+## Issue o Solicitud de Cambio (FRC) relacionado
 
-<!-- Ej: Closes #12 -->
+<!-- Ej: Closes #12 | Implementa FRC-001 (si modifica un Elemento de Configuración de la Línea Base) -->
 
 ## Lista de verificación antes de integrar a `main`
 
