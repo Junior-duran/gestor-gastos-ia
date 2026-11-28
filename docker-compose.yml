@@ -44,10 +44,12 @@ services:
       JWT_SECRET: ${JWT_SECRET:-dev_jwt_secret_solo_local}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-7d}
       CORS_ORIGIN: http://localhost:${FRONTEND_PORT:-5173}
-      AI_PROVIDER: ${AI_PROVIDER:-gemini}
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
-      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.0-flash}
-      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      AI_PROVIDER: ${AI_PROVIDER:-ollama}
+      OLLAMA_BASE_URL: ${OLLAMA_BASE_URL:-http://host.docker.internal:11434}
+      OLLAMA_MODEL: ${OLLAMA_MODEL:-llama3.2}
+      OLLAMA_VISION_MODEL: ${OLLAMA_VISION_MODEL:-llama3.2-vision}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     ports:
       - "${BACKEND_PORT:-4000}:4000"
     networks:
@@ -70,9 +72,24 @@ services:
     networks:
       - app-network
 
+  # Servicio opcional si se desea ejecutar Ollama dentro de Docker (--profile ollama)
+  ollama:
+    image: ollama/ollama:latest
+    container_name: gestor-gastos-ollama
+    profiles: ["ollama"]
+    restart: unless-stopped
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data:/root/.ollama
+    networks:
+      - app-network
+
 volumes:
   postgres_data:
     name: gestor_gastos_postgres_data
+  ollama_data:
+    name: gestor_gastos_ollama_data
 
 networks:
   app-network:

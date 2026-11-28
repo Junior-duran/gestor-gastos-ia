@@ -2,9 +2,10 @@
 
 ## 1. Principios de Gestión de Configuración
 
-- Ningún archivo `.env` con contraseñas, `JWT_SECRET` o `GEMINI_API_KEY` se sube jamás a Git (bloqueado en `.gitignore`).
+- Ningún archivo `.env` con contraseñas de base de datos o `JWT_SECRET` se sube jamás a Git (bloqueado en `.gitignore`).
+- La inteligencia artificial se ejecuta localmente mediante **Ollama**, por lo que no se requieren claves de APIs comerciales externas.
 - El repositorio mantiene siempre actualizado `.env.example` con los nombres exactos de todas las variables necesarias.
-- En integración continua y producción, los valores sensibles se inyectan mediante **GitHub Secrets** y las variables de entorno del proveedor cloud (**Render** o **Railway**).
+- En integración continua y producción, los valores sensibles se inyectan mediante **GitHub Secrets** y las variables de entorno del servidor de despliegue.
 
 ---
 
@@ -22,25 +23,34 @@
 | `JWT_SECRET` | Backend | Clave secreta para firmar y verificar tokens JWT | `secreto_largo_aleatorio` |
 | `JWT_EXPIRES_IN` | Backend | Tiempo de expiración del token JWT | `7d` |
 | `CORS_ORIGIN` | Backend | Origen permitido para peticiones del navegador | `http://localhost:5173` |
-| `AI_PROVIDER` | Backend (IA) | Proveedor activo (`gemini` u `openai`) | `gemini` |
-| `GEMINI_API_KEY` | Backend (IA) | Clave de API de Google AI Studio (Gemini) | `AIza...` |
-| `GEMINI_MODEL` | Backend (IA) | Modelo de Gemini utilizado | `gemini-2.0-flash` |
+| `AI_PROVIDER` | Backend (IA) | Motor de IA configurado | `ollama` |
+| `OLLAMA_BASE_URL` | Backend (IA) | URL del servidor local de Ollama | `http://host.docker.internal:11434` (Docker) o `http://localhost:11434` (local) |
+| `OLLAMA_MODEL` | Backend (IA) | Modelo local para clasificación, resúmenes y alertas | `llama3.2` |
+| `OLLAMA_VISION_MODEL` | Backend (IA) | Modelo multimodal local para lectura de tickets/fotos | `llama3.2-vision` (o `llava`) |
 | `FRONTEND_PORT` | Frontend | Puerto publicado del contenedor Nginx en el host | `5173` |
 | `VITE_API_URL` | Frontend | URL base de la API consumida por Axios | `http://localhost:4000/api` |
 
 ---
 
-## 3. Ejecución con Docker Compose (Recomendado)
+## 3. Preparación de Ollama y Ejecución con Docker Compose (Recomendado)
 
+### Opción 1: Usando Ollama instalado en la máquina host
 ```bash
-# Copiar plantilla de variables
+# Descargar modelos locales en Ollama
+ollama pull llama3.2
+ollama pull llama3.2-vision
+
+# Copiar plantilla de variables y levantar contenedores
 cp .env.example .env
-
-# Construir imágenes e iniciar contenedores
 docker compose up --build -d
+```
 
-# Consultar logs en tiempo real
-docker compose logs -f backend
+### Opción 2: Levantando también Ollama dentro de Docker Compose
+```bash
+cp .env.example .env
+# Ajusta OLLAMA_BASE_URL=http://ollama:11434 en tu .env
+docker compose --profile ollama up --build -d
+docker exec -it gestor-gastos-ollama ollama pull llama3.2
 ```
 
 ---
