@@ -1,0 +1,117 @@
+# Gestor de Gastos con Inteligencia Artificial
+
+Proyecto final de la asignatura **Gestión de Configuración de Software I** — **Universidad Central del Este (UCE)**.
+Aplicación web integral (**Full Stack + Inteligencia Artificial + DevOps**) para registrar y controlar gastos personales, definir presupuestos mensuales por categoría, escanear tickets y recibir recomendaciones inteligentes de ahorro.
+
+---
+
+## Equipo y División de Roles
+
+| Integrante | Matrícula | Rol | Responsabilidades principales |
+|---|---|---|---|
+| **Alejandro Capellán** | 2023-0669 | **Rol 1 – Desarrollo Full Stack** | Interfaz web en React, API REST base, modelo de datos con Prisma, autenticación JWT y validaciones. |
+| **John Alexander Cedano Reyes** | 2023-3781 | **Rol 2 – Inteligencia Artificial y Datos** | Integración con API de IA (clasificación de gastos, lectura de tickets, resúmenes y alertas), pruebas de IA y demostración en vivo. |
+| **Junior Durán** | 2023-1146 | **Rol 3 – DevOps y Gestión de Configuración** | Organización del repositorio, estrategia de ramas/PRs, `Dockerfile` y `docker-compose.yml`, pipeline CI/CD en GitHub Actions, secretos y documentación técnica. |
+
+**Docente:** Maestro Manuel Emilio José
+
+---
+
+## Stack Tecnológico
+
+| Área | Tecnología |
+|---|---|
+| **Frontend** | React 18 + Vite 5, Tailwind CSS, React Router, Recharts, Axios |
+| **Backend** | Node.js 20 + Express 4 |
+| **Base de datos y ORM** | PostgreSQL 16 + Prisma ORM |
+| **Autenticación** | JSON Web Tokens (JWT) + `bcryptjs` |
+| **Inteligencia Artificial** | Google Gemini API (`@google/generative-ai`) / compatible con OpenAI u Ollama |
+| **Pruebas y Calidad** | Vitest, Supertest, Testing Library, ESLint 9 y Prettier |
+| **Contenedores** | Docker (multi-stage) + Docker Compose + Nginx |
+| **CI/CD y Registro** | GitHub Actions + GitHub Container Registry (GHCR) |
+| **Control de versiones** | Git + GitHub Flow + Conventional Commits + SemVer (`CHANGELOG.md`) |
+
+---
+
+## Arquitectura General
+
+```mermaid
+flowchart LR
+    U["Usuario (Navegador)"] -->|"HTTP :5173"| FE["Contenedor Frontend (React + Nginx)"]
+    FE -->|"REST /api"| BE["Contenedor Backend (Node.js + Express + Prisma)"]
+    BE -->|"TCP :5432"| DB[("Contenedor PostgreSQL 16 + Volumen Docker")]
+    BE -->|"HTTPS (API Key segura)"| AI["Servicio IA (Google Gemini / OpenAI)"]
+```
+
+---
+
+## Arranque Rápido (Un solo comando con Docker Compose)
+
+Cualquier integrante del equipo o evaluador puede levantar el entorno completo de forma reproducible:
+
+```bash
+# 1. Clonar el repositorio
+git clone https://github.com/Junior-duran/gestor-gastos-ia.git
+cd gestor-gastos-ia
+
+# 2. Crear el archivo local de variables de entorno a partir de la plantilla
+cp .env.example .env
+# (En PowerShell: Copy-Item .env.example .env)
+# Edita .env y coloca tu GEMINI_API_KEY si vas a probar funciones de IA
+
+# 3. Construir y levantar todos los contenedores en segundo plano
+docker compose up --build -d
+```
+
+### Servicios disponibles al levantar Docker Compose
+
+- **Aplicación Web (Frontend):** http://localhost:5173
+- **API REST (Backend Healthcheck):** http://localhost:4000/api/health
+- **Base de Datos (PostgreSQL):** `localhost:5432`
+
+Para detener los contenedores conservando los datos:
+
+```bash
+docker compose down
+```
+
+---
+
+## Estructura del Repositorio
+
+```text
+gestor-gastos-ia/
+├── .github/
+│   ├── ISSUE_TEMPLATE/          # Plantillas para nuevas tareas y bugs
+│   ├── workflows/ci-cd.yml      # Pipeline CI/CD (Lint, Tests, Build GHCR y Deploy)
+│   └── PULL_REQUEST_TEMPLATE.md # Checklist de calidad para Pull Requests
+├── backend/                     # API REST (Node.js + Express + Prisma)
+│   ├── prisma/schema.prisma     # Modelo relacional (User, Category, Expense, Budget, AiRecommendation)
+│   ├── src/                     # Código fuente modular (app, server, config, routes, services)
+│   ├── tests/                   # Pruebas automatizadas con Vitest + Supertest
+│   └── Dockerfile               # Imagen de producción del backend
+├── frontend/                    # SPA (React + Vite + Tailwind CSS)
+│   ├── src/                     # Vistas, componentes, cliente API Axios y pruebas
+│   ├── nginx.conf.template      # Configuración SPA + proxy inverso hacia el backend
+│   └── Dockerfile               # Imagen multi-stage (Node build -> Nginx Alpine)
+├── docs/                        # Documentación técnica detallada
+│   ├── arquitectura.md
+│   ├── entorno-y-configuracion.md
+│   ├── despliegue-y-cicd.md
+│   └── uso-y-colaboracion.md
+├── .env.example                 # Plantilla de variables de entorno (sin secretos reales)
+├── .gitignore                   # Exclusión de secretos (.env), node_modules y artefactos
+├── CHANGELOG.md                 # Historial de versiones bajo SemVer
+├── CONTRIBUTING.md              # Reglas de ramas, commits y Pull Requests
+└── docker-compose.yml           # Orquestación de db, backend y frontend
+```
+
+---
+
+## Documentación Técnica (`docs/`)
+
+1. [Arquitectura del Sistema y Modelo de Datos](docs/arquitectura.md)
+2. [Configuración de Entorno, Variables y Secretos](docs/entorno-y-configuracion.md)
+3. [Pipeline CI/CD, Protección de Ramas y Guía de Despliegue](docs/despliegue-y-cicd.md)
+4. [Guía de Uso y Flujo de Colaboración del Equipo](docs/uso-y-colaboracion.md)
+5. [Guía de Contribución y Estándares de Git](CONTRIBUTING.md)
