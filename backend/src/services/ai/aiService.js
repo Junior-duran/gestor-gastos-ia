@@ -1,5 +1,19 @@
 const { getAiConfig } = require('./aiConfig');
 const { createOllamaClient } = require('./ollamaClient');
+const { DEFAULT_CATEGORIES, FALLBACK_CATEGORY } = require('./categories');
+const {
+  buildClassificationMessages,
+  classificationSchema,
+  parseClassification,
+} = require('./classifier');
+
+class AiUnavailableError extends Error {
+  constructor(cause) {
+    super(`No se pudo conectar con Ollama: ${cause.message}`);
+    this.name = 'AiUnavailableError';
+    this.statusCode = 503;
+  }
+}
 
 // Ollama lista los modelos con etiqueta (llama3.2:latest); sin etiqueta se asume latest.
 function normalizeModelName(name) {
@@ -46,7 +60,28 @@ function createAiService({ config = getAiConfig(), client } = {}) {
     }
   }
 
-  return { getStatus };
+  async function classifyExpense(expense, categories = DEFAULT_CATEGORIES) {
+    const options = categories.includes(FALLBACK_CATEGORY)
+      ? categories
+      : [...categories, FALLBACK_CATEGORY];
+
+    let response;
+    try {
+      response = await ollama.chat({
+        model: config.textModel,
+        messages: buildClassificationMessages(expense, options),
+        format: classificationSchema(options),
+        options: { temperature: 0 },
+        stream: false,
+      });
+    } catch (error) {
+      throw new AiUnavailableError(error);
+    }
+
+    return { ...parseClassification(response.message.content, options), model: config.textModel };
+  }
+
+  return { getStatus, classifyExpense };
 }
 
-module.exports = { createAiService, normalizeModelName, isModelInstalled };
+module.exports = { createAiService, normalizeModelName, isModelInstalled, AiUnavailableError };
