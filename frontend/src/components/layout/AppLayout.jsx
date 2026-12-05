@@ -1,5 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
-import { LayoutDashboard, LogOut, PiggyBank, Receipt, Wallet } from 'lucide-react';
+import { DollarSign, LayoutDashboard, LogOut, PiggyBank, Receipt } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 
 const NAV_ITEMS = [
@@ -11,21 +11,29 @@ const NAV_ITEMS = [
 function navClass({ isActive }) {
   const base = 'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition';
   return isActive
-    ? `${base} bg-emerald-500/10 text-emerald-300 shadow-[inset_3px_0_0_#10B981]`
-    : `${base} text-slate-400 hover:bg-slate-800 hover:text-slate-100`;
+    ? `${base} bg-white/[0.07] text-white`
+    : `${base} text-zinc-400 hover:bg-white/[0.04] hover:text-zinc-100`;
+}
+
+function initials(name = '') {
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  return parts
+    .slice(0, 2)
+    .map((part) => part[0].toUpperCase())
+    .join('');
 }
 
 export default function AppLayout() {
   const { user, logout } = useAuth();
 
   return (
-    <div className="min-h-screen bg-slate-900 text-slate-100 md:flex">
-      <aside className="flex flex-col border-b border-slate-800 bg-slate-900 p-4 md:sticky md:top-0 md:h-screen md:w-64 md:border-b-0 md:border-r">
-        <div className="mb-6 flex items-center gap-2 px-2">
-          <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-emerald-500 text-slate-950">
-            <Wallet className="h-5 w-5" aria-hidden="true" />
+    <div className="min-h-screen bg-[#09090B] text-zinc-100 md:flex">
+      <aside className="flex flex-col border-b border-white/10 bg-[#09090B] p-4 md:sticky md:top-0 md:h-screen md:w-60 md:border-b-0 md:border-r">
+        <div className="mb-7 flex items-center gap-2.5 px-2">
+          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-zinc-950">
+            <DollarSign className="h-4 w-4" aria-hidden="true" />
           </span>
-          <span className="text-lg font-bold">Gestor de Gastos</span>
+          <span className="text-base font-semibold">Gestor de Gastos</span>
         </div>
 
         <nav aria-label="Principal" className="flex gap-1 md:flex-col">
@@ -37,16 +45,22 @@ export default function AppLayout() {
           ))}
         </nav>
 
-        <div className="mt-4 border-t border-slate-800 pt-4 md:mt-auto">
-          <p className="truncate px-3 text-sm font-medium text-slate-200">{user?.name}</p>
-          <p className="truncate px-3 text-xs text-slate-500">{user?.email}</p>
+        <div className="mt-4 flex items-center gap-3 border-t border-white/10 px-1 pt-4 md:mt-auto">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/10 text-xs font-semibold text-zinc-200">
+            {initials(user?.name)}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-sm font-medium text-zinc-200">{user?.name}</p>
+            <p className="truncate text-xs text-zinc-500">{user?.email}</p>
+          </div>
           <button
             type="button"
             onClick={logout}
-            className="mt-3 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-slate-400 transition hover:bg-slate-800 hover:text-slate-100"
+            aria-label="Cerrar sesión"
+            title="Cerrar sesión"
+            className="rounded-lg p-2 text-zinc-400 transition hover:bg-white/[0.06] hover:text-white"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
-            Cerrar sesión
           </button>
         </div>
       </aside>

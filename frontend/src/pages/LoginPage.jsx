@@ -40,7 +40,7 @@ export default function LoginPage() {
       footer={
         <>
           ¿No tienes cuenta?{' '}
-          <Link to="/registro" className="font-semibold text-emerald-400 hover:text-emerald-300">
+          <Link to="/registro" className="font-semibold text-zinc-100 hover:text-white">
             Regístrate
           </Link>
         </>

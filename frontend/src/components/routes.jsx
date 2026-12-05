@@ -4,7 +4,7 @@ import { Spinner } from './ui';
 
 function CheckingSession() {
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-900">
+    <div className="flex min-h-screen items-center justify-center bg-[#09090B]">
       <Spinner label="Verificando sesión…" />
     </div>
   );
