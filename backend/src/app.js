@@ -5,6 +5,7 @@ const categoryRoutes = require('./routes/categoryRoutes');
 const expenseRoutes = require('./routes/expenseRoutes');
 const budgetRoutes = require('./routes/budgetRoutes');
 const reportRoutes = require('./routes/reportRoutes');
+const { createAiRouter } = require('./routes/aiRoutes');
 const { notFound, errorHandler } = require('./middlewares/errorHandler');
 
 const app = express();
@@ -32,14 +33,13 @@ app.get('/api', (_req, res) => {
   });
 });
 
-// Punto de extensión para Rol 1 (Auth, Gastos, Categorías, Presupuestos)
-// y Rol 2 (Clasificación IA, Lectura de Tickets, Resúmenes y Alertas):
+// Rutas de negocio (Rol 1 – Full Stack) e Inteligencia Artificial (Rol 2 – IA y Datos)
 app.use('/api/auth', authRoutes);
 app.use('/api/categories', categoryRoutes);
 app.use('/api/expenses', expenseRoutes);
 app.use('/api/budgets', budgetRoutes);
 app.use('/api/reports', reportRoutes);
-// app.use('/api/ai', aiRoutes);
+app.use('/api/ai', createAiRouter());
 
 // Rutas no encontradas y manejo centralizado de errores (deben ir al final)
 app.use(notFound);
