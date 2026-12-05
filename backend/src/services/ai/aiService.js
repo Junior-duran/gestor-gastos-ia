@@ -7,6 +7,10 @@ const {
   parseClassification,
 } = require('./classifier');
 const { buildReceiptMessages, receiptSchema, parseReceipt } = require('./receiptReader');
+const { buildSummaryMessages, summarySchema, parseSummary } = require('./monthlySummary');
+
+// En textos largos el modelo pequeño tiende a repetirse; se limita y se penaliza la repetición.
+const SUMMARY_OPTIONS = { num_predict: 400, repeat_penalty: 1.15 };
 
 class AiUnavailableError extends Error {
   constructor(cause) {
@@ -65,13 +69,13 @@ function createAiService({ config = getAiConfig(), client } = {}) {
     }
   }
 
-  async function chatJson(model, messages, format) {
+  async function chatJson(model, messages, format, options = {}) {
     try {
       const response = await ollama.chat({
         model,
         messages,
         format,
-        options: { temperature: 0 },
+        options: { temperature: 0, ...options },
         stream: false,
       });
       return response.message.content;
@@ -100,7 +104,17 @@ function createAiService({ config = getAiConfig(), client } = {}) {
     return { ...parseReceipt(content, options), model: config.visionModel };
   }
 
-  return { getStatus, classifyExpense, readReceipt };
+  async function summarizeMonth(stats, period) {
+    const content = await chatJson(
+      config.textModel,
+      buildSummaryMessages(stats, period),
+      summarySchema,
+      SUMMARY_OPTIONS
+    );
+    return { ...parseSummary(content), model: config.textModel };
+  }
+
+  return { getStatus, classifyExpense, readReceipt, summarizeMonth };
 }
 
 module.exports = { createAiService, normalizeModelName, isModelInstalled, AiUnavailableError };
