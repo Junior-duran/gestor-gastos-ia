@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const { createAiRouter } = require('./routes/aiRoutes');
 
 const app = express();
 const corsOptions = { origin: process.env.CORS_ORIGIN || '*' };
@@ -31,6 +32,6 @@ app.get('/api', (_req, res) => {
 // app.use('/api/auth', authRoutes);
 // app.use('/api/expenses', expenseRoutes);
 // app.use('/api/budgets', budgetRoutes);
-// app.use('/api/ai', aiRoutes);
+app.use('/api/ai', createAiRouter());
 
 module.exports = app;
