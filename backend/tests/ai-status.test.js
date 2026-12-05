@@ -25,6 +25,11 @@ const offlineClient = {
   },
 };
 
+const signedIn = (req, _res, next) => {
+  req.userId = 'usuario-1';
+  next();
+};
+
 describe('getAiConfig', () => {
   it('usa valores por defecto cuando no hay variables de entorno', () => {
     const defaults = getAiConfig({});
@@ -77,7 +82,10 @@ describe('aiService.getStatus', () => {
 describe('GET /api/ai/status', () => {
   function buildApp(client) {
     const app = express();
-    app.use('/api/ai', createAiRouter(createAiService({ config, client })));
+    app.use(
+      '/api/ai',
+      createAiRouter(createAiService({ config, client }), { authenticate: signedIn })
+    );
     return app;
   }
 
