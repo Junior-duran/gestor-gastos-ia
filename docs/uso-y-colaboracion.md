@@ -43,10 +43,11 @@ Para minimizar conflictos de fusión (`merge conflicts`) entre los tres integran
 | Levantar todo el sistema con Docker | `docker compose up --build -d` |
 | Ver estado de los contenedores | `docker compose ps` |
 | Ejecutar linter en backend | `cd backend && npm run lint` |
-| Ejecutar pruebas en backend | `cd backend && npm test` |
+| Ejecutar pruebas en backend (`82` tests) | `cd backend && npm test` |
+| Ejecutar seed de categorías base | `cd backend && npm run prisma:seed` |
 | Crear nueva migración en Prisma | `cd backend && npx prisma migrate dev --name descripcion` |
 | Ejecutar linter en frontend | `cd frontend && npm run lint` |
-| Ejecutar pruebas en frontend | `cd frontend && npm test` |
+| Ejecutar pruebas en frontend (`16` tests) | `cd frontend && npm test` |
 
 ---
 
