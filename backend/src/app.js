@@ -1,6 +1,8 @@
 const express = require('express');
 const cors = require('cors');
 const authRoutes = require('./routes/authRoutes');
+const categoryRoutes = require('./routes/categoryRoutes');
+const expenseRoutes = require('./routes/expenseRoutes');
 const { notFound, errorHandler } = require('./middlewares/errorHandler');
 
 const app = express();
@@ -31,7 +33,8 @@ app.get('/api', (_req, res) => {
 // Punto de extensión para Rol 1 (Auth, Gastos, Categorías, Presupuestos)
 // y Rol 2 (Clasificación IA, Lectura de Tickets, Resúmenes y Alertas):
 app.use('/api/auth', authRoutes);
-// app.use('/api/expenses', expenseRoutes);
+app.use('/api/categories', categoryRoutes);
+app.use('/api/expenses', expenseRoutes);
 // app.use('/api/budgets', budgetRoutes);
 // app.use('/api/ai', aiRoutes);
 
