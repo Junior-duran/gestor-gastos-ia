@@ -108,6 +108,20 @@ gestor-gastos-ia/
 
 ---
 
+## Endpoints Principales de la API REST (`v1.0.0`)
+
+| Módulo | Método y Ruta | Descripción |
+|---|---|---|
+| **Salud** | `GET /api/health` | Estado operativo y versión de la API (`1.0.0`). |
+| **Autenticación** | `POST /api/auth/register` · `POST /api/auth/login` · `GET /api/auth/me` | Registro, inicio de sesión con JWT y sesión activa. |
+| **Categorías** | `GET /api/categories` | Lista las 9 categorías base (con auto-seed idempotente). |
+| **Gastos** | `GET/POST /api/expenses` · `PUT/DELETE /api/expenses/:id` | CRUD con filtros por fecha/categoría y paginación. |
+| **Presupuestos** | `GET/POST /api/budgets` · `PUT/DELETE /api/budgets/:id` | Presupuestos mensuales únicos por categoría. |
+| **Reportes** | `GET /api/reports/monthly` · `/by-category` · `/budget-status` | Agregaciones anuales, por categoría y avance de presupuestos. |
+| **IA Local (Ollama)** | `GET /api/ai/status` · `POST /api/ai/classify` · `POST /api/ai/receipt` | Estado de modelos, clasificación de gastos y lectura de tickets por foto. |
+
+---
+
 ## Documentación Técnica (`docs/`)
 
 1. [Arquitectura del Sistema y Modelo de Datos](docs/arquitectura.md)
@@ -115,4 +129,9 @@ gestor-gastos-ia/
 3. [Pipeline CI/CD, Protección de Ramas y Guía de Despliegue](docs/despliegue-y-cicd.md)
 4. [Guía de Uso y Flujo de Colaboración del Equipo](docs/uso-y-colaboracion.md)
 5. [Guía de Contribución, Estándares de Git y Proceso FRC](CONTRIBUTING.md)
-6. [Registro de Solicitudes de Cambio (FRC-001: Migración a Ollama Local)](docs/cambios/FRC-001-migracion-ia-local-ollama.md)
+6. **Historial de Solicitudes de Cambio (FRC / CCB):**
+   - [FRC-001: Migración a Ollama Local](docs/cambios/FRC-001-migracion-ia-local-ollama.md)
+   - [FRC-002: Servicio Ollama y Endpoint de Estado](docs/cambios/FRC-002-servicio-ollama-y-estado-ia.md)
+   - [FRC-003: Clasificación Automática de Gastos](docs/cambios/FRC-003-clasificacion-automatica-gastos.md)
+   - [FRC-004: Lectura de Tickets por Visión Local](docs/cambios/FRC-004-lectura-tickets-vision-local.md)
+   - [FRC-005: Integración Full Stack y Producción v1.0.0](docs/cambios/FRC-005-integracion-fullstack-y-produccion.md)

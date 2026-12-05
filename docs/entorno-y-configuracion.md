@@ -26,7 +26,7 @@
 | `AI_PROVIDER` | Backend (IA) | Motor de IA configurado | `ollama` |
 | `OLLAMA_BASE_URL` | Backend (IA) | URL del servidor local de Ollama | `http://host.docker.internal:11434` (Docker) o `http://localhost:11434` (local) |
 | `OLLAMA_MODEL` | Backend (IA) | Modelo local para clasificación, resúmenes y alertas | `llama3.2` |
-| `OLLAMA_VISION_MODEL` | Backend (IA) | Modelo multimodal local para lectura de tickets/fotos | `llama3.2-vision` (o `llava`) |
+| `OLLAMA_VISION_MODEL` | Backend (IA) | Modelo multimodal local para lectura de tickets/fotos | `llama3.2-vision` (o `qwen2.5vl:3b`) |
 | `FRONTEND_PORT` | Frontend | Puerto publicado del contenedor Nginx en el host | `5173` |
 | `VITE_API_URL` | Frontend | URL base de la API consumida por Axios | `http://localhost:4000/api` |
 

@@ -5,11 +5,35 @@ Todos los cambios notables de este proyecto se documentan en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/),
 y este proyecto se adhiere a [Semantic Versioning (SemVer)](https://semver.org/lang/es/).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-05
 
-### Pendiente por integrar
-- **Rol 1 (Desarrollo Full Stack):** Autenticación JWT, CRUD de gastos/categorías/presupuestos e interfaz de usuario con gráficos.
-- **Rol 2 (IA y Datos):** Integración con API de IA (clasificación automática, lectura de tickets, resúmenes mensuales y alertas) y guion de demostración.
+### Changed
+- **Rol 3 (DevOps – `FRC-005`):**
+  - `backend/Dockerfile`: Ejecución automática e idempotente de `npm run prisma:seed` al iniciar el contenedor para garantizar las 9 categorías base.
+  - `frontend/nginx.conf.template`: Configuración de `client_max_body_size 10M` (soporte para fotos de tickets de hasta 5 MB en base64) y `proxy_read_timeout 120s` para inferencia local en Ollama.
+  - Actualización de versión a `1.0.0` en `backend`, `frontend` y `/api/health`.
+  - Documentación técnica final actualizada con todos los endpoints REST, pantallas y registros formales `FRC-002` a `FRC-005`.
+
+## [0.3.0] - 2026-12-05
+
+### Added
+- **Rol 1 (Desarrollo Full Stack – PR #7 / `FRC-005`):**
+  - Autenticación completa con JWT (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`) y protección de rutas.
+  - Seed idempotente y consulta de las 9 categorías base (`/api/categories`).
+  - CRUD completo de gastos con validaciones, filtros por rango de fecha y categoría, y paginación (`/api/expenses`).
+  - CRUD de presupuestos mensuales con restricción única por usuario, categoría, mes y año (`/api/budgets`).
+  - Reportes agregados mensuales, distribución por categoría y estado de consumo de presupuestos (`/api/reports/*`).
+  - Aplicación web completa en React + Tailwind CSS (estilo Neo-Dark) con `LoginPage`, `RegisterPage`, `DashboardPage` (gráficos Recharts), `ExpensesPage` y `BudgetsPage`.
+  - Unificación de rutas Full Stack + IA en `backend/src/app.js` y **98 pruebas automatizadas integradas** (`82` backend + `16` frontend).
+
+## [0.2.0] - 2026-12-05
+
+### Added
+- **Rol 2 (IA y Datos – PRs #2, #4 y #6 / `FRC-002`, `FRC-003`, `FRC-004`):**
+  - Servicio local de IA con SDK `ollama` y verificación de disponibilidad de modelos en `GET /api/ai/status`.
+  - Clasificación automática de gastos por descripción con esquema JSON restringido y nivel de confianza en `POST /api/ai/classify`.
+  - Lectura multimodal de fotos de tickets/facturas con validación de imagen (JPG/PNG/WEBP hasta 5 MB) y normalización de comercio, fecha, monto y divisa en `POST /api/ai/receipt`.
+  - 34 pruebas automatizadas dedicadas para el módulo de IA.
 
 ## [0.1.1] - 2026-11-28
 
