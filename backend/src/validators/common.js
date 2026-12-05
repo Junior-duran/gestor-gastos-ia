@@ -1,5 +1,17 @@
 const DATE_ONLY_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const POSITIVE_INT_PATTERN = /^\d+$/;
+const AMOUNT_PATTERN = /^\d+(\.\d{1,2})?$/;
+const MAX_AMOUNT = 9999999999.99; // Decimal(12, 2)
+const AMOUNT_ERROR = 'El monto debe ser mayor que 0 y tener como máximo 2 decimales';
+
+// Monto positivo con hasta 2 decimales, como número o texto. Devuelve null si no es válido.
+function parseAmount(value) {
+  if (typeof value !== 'number' && typeof value !== 'string') return null;
+  const text = String(value).trim();
+  if (!AMOUNT_PATTERN.test(text)) return null;
+  const amount = Number(text);
+  return amount > 0 && amount <= MAX_AMOUNT ? amount : null;
+}
 
 // Devuelve { errors, value }: errors es null si no hubo errores; value es null si los hubo.
 function buildResult(errors, value) {
@@ -34,4 +46,11 @@ function trimmedString(value) {
   return typeof value === 'string' ? value.trim() : '';
 }
 
-module.exports = { buildResult, parseDate, parsePositiveInt, trimmedString };
+module.exports = {
+  AMOUNT_ERROR,
+  buildResult,
+  parseAmount,
+  parseDate,
+  parsePositiveInt,
+  trimmedString,
+};
