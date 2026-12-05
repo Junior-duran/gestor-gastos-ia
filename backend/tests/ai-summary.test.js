@@ -9,7 +9,8 @@ import aiRoutesModule from '../src/routes/aiRoutes.js';
 
 const { createAiService } = aiServiceModule;
 const { buildMonthlyStats, buildAlerts, monthRange, previousMonth } = spendingStatsModule;
-const { buildSummaryMessages, parseSummary } = monthlySummaryModule;
+const { buildSummaryText, buildRecommendationMessages, parseRecommendations } =
+  monthlySummaryModule;
 const { createMonthlyReport, EMPTY_MONTH_SUMMARY } = monthlyReportModule;
 const { createAiRouter, parsePeriod } = aiRoutesModule;
 
@@ -42,7 +43,6 @@ const budgets = [
 ];
 
 const summaryJson = JSON.stringify({
-  summary: 'En noviembre gastaste RD$ 8,000.50, sobre todo en alimentación.',
   recommendations: ['Planifica las compras del supermercado.', 'Usa transporte compartido.'],
 });
 
@@ -142,21 +142,57 @@ describe('spendingStats', () => {
 });
 
 describe('monthlySummary', () => {
-  it('incluye las cifras del mes en el prompt', () => {
-    const stats = buildMonthlyStats({ expenses: expenses.slice(0, 4), budgets, categories });
-    const [, user] = buildSummaryMessages(stats, { month: 11, year: 2026 });
+  const november = () => buildMonthlyStats({ expenses: expenses.slice(0, 4), budgets, categories });
+
+  it('arma el resumen con las cifras exactas', () => {
+    const stats = buildMonthlyStats({
+      expenses: expenses.slice(0, 4),
+      budgets,
+      categories,
+      previousExpenses: expenses.slice(4),
+    });
+
+    expect(buildSummaryText(stats, { month: 11, year: 2026 })).toBe(
+      'En noviembre de 2026 gastaste RD$ 8,000.50 en 4 gasto(s), un 100 % más que el mes ' +
+        'anterior (RD$ 4,000.00). Superaste el presupuesto de Alimentación (110 % usado).'
+    );
+  });
+
+  it('describe el resumen sin mes anterior ni presupuestos', () => {
+    const stats = buildMonthlyStats({ expenses: expenses.slice(3, 4), budgets: [], categories });
+    expect(buildSummaryText(stats, { month: 11, year: 2026 })).toBe(
+      'En noviembre de 2026 gastaste RD$ 800.00 en 1 gasto(s). ' +
+        'No definiste presupuestos para este mes.'
+    );
+  });
+
+  it('pide una recomendación por categoría, empezando por la más ajustada', () => {
+    const [, user] = buildRecommendationMessages(november(), { month: 11, year: 2026 });
 
     expect(user.content).toContain('noviembre de 2026');
-    expect(user.content).toContain('Alimentación: RD$ 5,500.50 en 2 gasto(s)');
     expect(user.content).toContain('Entretenimiento: RD$ 800.00 en 1 gasto(s), sin presupuesto');
     expect(user.content).toContain('presupuesto superado por RD$ 500.50');
     expect(user.content).toContain('cerca del límite, quedan RD$ 300.00');
+    expect(user.content).toContain('en este orden: Alimentación, Transporte, Entretenimiento.');
   });
 
-  it('limita las recomendaciones y tolera respuestas inválidas', () => {
-    const many = JSON.stringify({ summary: ' Bien. ', recommendations: ['a', '', 'b', 'c', 'd'] });
-    expect(parseSummary(many)).toEqual({ summary: 'Bien.', recommendations: ['a', 'b', 'c'] });
-    expect(parseSummary('texto libre')).toEqual({ summary: null, recommendations: [] });
+  it('descarta recomendaciones vacías, cortadas o con montos inventados', () => {
+    const prompt = 'Alimentación: RD$ 5,500.50';
+    const content = JSON.stringify({
+      recommendations: [
+        'Planifica tus compras.',
+        '',
+        '. y también cocina en casa.',
+        'Ahorra RD$ 9,999.00 al mes.',
+        'No pases de RD$ 5,500.50.',
+      ],
+    });
+
+    expect(parseRecommendations(content, prompt)).toEqual([
+      'Planifica tus compras.',
+      'No pases de RD$ 5,500.50.',
+    ]);
+    expect(parseRecommendations('texto libre')).toEqual([]);
   });
 });
 
@@ -198,14 +234,15 @@ describe('GET /api/ai/summary', () => {
     expect(client.calls).toHaveLength(0);
   });
 
-  it('devuelve cifras y alertas aunque Ollama no esté disponible', async () => {
+  it('devuelve resumen, cifras y alertas aunque Ollama no esté disponible', async () => {
     const prisma = fakePrisma();
     const response = await request(buildApp({ client: offlineClient, prisma })).get(
       '/api/ai/summary?month=11&year=2026'
     );
 
     expect(response.status).toBe(200);
-    expect(response.body.summary).toBeNull();
+    expect(response.body.summary).toMatch(/^En noviembre de 2026 gastaste RD\$ 8,000.50/);
+    expect(response.body.recommendations).toEqual([]);
     expect(response.body.aiError).toMatch(/Ollama/);
     expect(response.body.alerts).toHaveLength(2);
     expect(prisma.saved.map((s) => s.type)).toEqual(['alert']);
