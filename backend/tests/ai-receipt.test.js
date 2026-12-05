@@ -43,10 +43,18 @@ function chatClient(content) {
   };
 }
 
+const signedIn = (req, _res, next) => {
+  req.userId = 'usuario-1';
+  next();
+};
+
 function buildApp(client) {
   const app = express();
   app.use(express.json({ limit: '10mb' }));
-  app.use('/api/ai', createAiRouter(createAiService({ config, client })));
+  app.use(
+    '/api/ai',
+    createAiRouter(createAiService({ config, client }), { authenticate: signedIn })
+  );
   return app;
 }
 
@@ -162,7 +170,7 @@ describe('POST /api/ai/receipt', () => {
       .send({});
 
     expect(response.status).toBe(400);
-    expect(response.body.error).toMatch(/obligatoria/);
+    expect(response.body.error.message).toMatch(/obligatoria/);
   });
 
   it('responde 503 si Ollama no está disponible', async () => {
