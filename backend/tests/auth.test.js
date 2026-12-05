@@ -1,23 +1,7 @@
 import { describe, it, expect, beforeEach, afterAll } from 'vitest';
 import request from 'supertest';
 import app from '../src/app.js';
-
-function createInMemoryPrisma() {
-  const users = [];
-  return {
-    user: {
-      findUnique: async ({ where }) =>
-        users.find((user) => (where.id ? user.id === where.id : user.email === where.email)) ??
-        null,
-      create: async ({ data }) => {
-        const now = new Date();
-        const user = { id: `user-${users.length + 1}`, createdAt: now, updatedAt: now, ...data };
-        users.push(user);
-        return user;
-      },
-    },
-  };
-}
+import { createInMemoryPrisma } from './helpers/inMemoryPrisma.js';
 
 const validUser = { name: 'Ana Pérez', email: 'Ana@Correo.com', password: 'claveSegura1' };
 
