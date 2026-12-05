@@ -4,8 +4,8 @@
 
 **Gestor de Gastos con Inteligencia Artificial** sigue una arquitectura de tres capas contenerizadas más la integración segura con un proveedor externo de IA:
 
-1. **Capa de Presentación (`frontend/`):** Aplicación SPA construida con **React 18**, **Vite** y **Tailwind CSS**. En producción se sirve desde un contenedor **Nginx Alpine** que resuelve rutas de cliente (`React Router`) y actúa como proxy inverso hacia `/api`.
-2. **Capa de Negocio e IA (`backend/`):** API REST en **Node.js 20 + Express** encargada de autenticación con **JWT**, reglas de negocio de gastos y presupuestos, acceso a datos mediante **Prisma ORM** y comunicación directa con el servidor local de IA **Ollama** (ejecutando modelos locales sin depender de APIs externas de pago ni enviar datos sensibles fuera del entorno).
+1. **Capa de Presentación (`frontend/`):** Aplicación SPA construida con **React 18**, **Vite** y **Tailwind CSS** (diseño Neo-Dark con `LoginPage`, `RegisterPage`, `DashboardPage` con gráficos `Recharts`, `ExpensesPage` y `BudgetsPage`). En producción se sirve desde un contenedor **Nginx Alpine** que resuelve rutas SPA (`React Router`), permite cargas de tickets de hasta 10 MB y actúa como proxy inverso hacia `/api`.
+2. **Capa de Negocio e IA (`backend/`):** API REST en **Node.js 20 + Express** encargada de autenticación con **JWT** (`/api/auth`), categorías con auto-seed (`/api/categories`), gastos (`/api/expenses`), presupuestos (`/api/budgets`), reportes agregados (`/api/reports`), acceso a datos mediante **Prisma ORM** y comunicación directa con el servidor local de IA **Ollama** (`/api/ai/status`, `/api/ai/classify`, `/api/ai/receipt`).
 3. **Capa de Persistencia (`db`):** Motor relacional **PostgreSQL 16** ejecutado en su propio contenedor con volumen persistente (`gestor_gastos_postgres_data`) dentro de la red interna `gestor_gastos_network`.
 
 ---

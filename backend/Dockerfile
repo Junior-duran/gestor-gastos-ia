@@ -27,5 +27,5 @@ EXPOSE 4000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
   CMD wget -qO- http://localhost:4000/api/health || exit 1
 
-# Aplica migraciones si existen (o sincroniza el esquema inicial) y levanta la API
-CMD ["sh", "-c", "if [ -d prisma/migrations ]; then npx prisma migrate deploy; else npx prisma db push --skip-generate; fi && node src/server.js"]
+# Aplica migraciones (o sincroniza el esquema), ejecuta el seed idempotente de categorías y levanta la API
+CMD ["sh", "-c", "if [ -d prisma/migrations ]; then npx prisma migrate deploy; else npx prisma db push --skip-generate; fi && npm run prisma:seed && node src/server.js"]
