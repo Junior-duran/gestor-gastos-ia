@@ -136,14 +136,15 @@ describe('errores de la IA', () => {
     );
   });
 
-  it('el resumen devuelve cifras y alertas aunque la IA tarde demasiado', async () => {
+  it('el resumen devuelve resumen, cifras y alertas aunque la IA tarde demasiado', async () => {
     const client = failingClient(namedError('TimeoutError'));
     const response = await request(buildApp({ client, authenticate: signedIn })).get(
       '/api/ai/summary?month=11&year=2026'
     );
 
     expect(response.status).toBe(200);
-    expect(response.body.summary).toBeNull();
+    expect(response.body.summary).toMatch(/Superaste el presupuesto de Alimentación/);
+    expect(response.body.recommendations).toEqual([]);
     expect(response.body.alerts).toHaveLength(1);
     expect(response.body.aiError).toMatch(/tardó demasiado/);
   });

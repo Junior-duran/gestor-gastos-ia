@@ -8,7 +8,11 @@ const {
   parseClassification,
 } = require('./classifier');
 const { buildReceiptMessages, receiptSchema, parseReceipt } = require('./receiptReader');
-const { buildSummaryMessages, summarySchema, parseSummary } = require('./monthlySummary');
+const {
+  buildRecommendationMessages,
+  recommendationSchema,
+  parseRecommendations,
+} = require('./monthlySummary');
 
 // En textos largos el modelo pequeño tiende a repetirse; se limita y se penaliza la repetición.
 const SUMMARY_OPTIONS = { num_predict: 400, repeat_penalty: 1.15 };
@@ -121,17 +125,19 @@ function createAiService({ config = getAiConfig(), client } = {}) {
     return { ...parseReceipt(content, options), model: config.visionModel };
   }
 
-  async function summarizeMonth(stats, period) {
+  async function recommendSavings(stats, period) {
+    const messages = buildRecommendationMessages(stats, period);
     const content = await chatJson(
       config.textModel,
-      buildSummaryMessages(stats, period),
-      summarySchema,
+      messages,
+      recommendationSchema(stats),
       SUMMARY_OPTIONS
     );
-    return { ...parseSummary(content), model: config.textModel };
+    const prompt = messages.map((message) => message.content).join('\n');
+    return { recommendations: parseRecommendations(content, prompt), model: config.textModel };
   }
 
-  return { getStatus, classifyExpense, readReceipt, summarizeMonth };
+  return { getStatus, classifyExpense, readReceipt, recommendSavings };
 }
 
 module.exports = {
