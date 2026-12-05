@@ -28,9 +28,11 @@ function Totals({ totals }) {
   return (
     <dl className="grid gap-4 sm:grid-cols-3">
       {items.map((item) => (
-        <div key={item.label} className="rounded-xl bg-slate-900/60 p-4">
+        <div key={item.label} className="rounded-2xl border border-slate-800 bg-slate-800/40 p-4">
           <dt className="text-sm text-slate-400">{item.label}</dt>
-          <dd className={`mt-1 text-xl font-bold ${item.className}`}>{formatMoney(item.value)}</dd>
+          <dd className={`mt-1 text-xl font-bold tabular-nums tracking-tight ${item.className}`}>
+            {formatMoney(item.value)}
+          </dd>
         </div>
       ))}
     </dl>

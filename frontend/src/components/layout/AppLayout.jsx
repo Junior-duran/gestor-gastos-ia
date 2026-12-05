@@ -11,7 +11,7 @@ const NAV_ITEMS = [
 function navClass({ isActive }) {
   const base = 'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition';
   return isActive
-    ? `${base} bg-emerald-500/15 text-emerald-300`
+    ? `${base} bg-emerald-500/10 text-emerald-300 shadow-[inset_3px_0_0_#10B981]`
     : `${base} text-slate-400 hover:bg-slate-800 hover:text-slate-100`;
 }
 

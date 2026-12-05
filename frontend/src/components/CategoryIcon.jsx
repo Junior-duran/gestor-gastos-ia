@@ -24,14 +24,20 @@ const ICONS = {
   Zap,
 };
 
-export default function CategoryIcon({ category, className = 'h-4 w-4' }) {
+const SIZES = {
+  sm: { box: 'h-6 w-6 rounded-full', icon: 'h-3.5 w-3.5' },
+  md: { box: 'h-8 w-8 rounded-lg', icon: 'h-4 w-4' },
+};
+
+export default function CategoryIcon({ category, size = 'md' }) {
   const Icon = ICONS[category?.icon] || Tag;
+  const { box, icon } = SIZES[size] || SIZES.md;
   return (
     <span
-      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+      className={`inline-flex shrink-0 items-center justify-center ${box}`}
       style={{ backgroundColor: `${category?.color || '#64748B'}26`, color: category?.color }}
     >
-      <Icon className={className} aria-hidden="true" />
+      <Icon className={icon} aria-hidden="true" />
     </span>
   );
 }
