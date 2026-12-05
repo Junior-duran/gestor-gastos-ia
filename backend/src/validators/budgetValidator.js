@@ -66,4 +66,11 @@ function validateBudgetFilters(query = {}) {
   return buildResult(errors, value);
 }
 
-module.exports = { validateBudget, validateBudgetFilters };
+module.exports = {
+  MONTH_ERROR,
+  YEAR_ERROR,
+  parseMonth,
+  parseYear,
+  validateBudget,
+  validateBudgetFilters,
+};
