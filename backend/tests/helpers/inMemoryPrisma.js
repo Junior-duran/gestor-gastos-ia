@@ -33,6 +33,7 @@ export function createInMemoryPrisma() {
   const users = [];
   const categories = [];
   const expenses = [];
+  const budgets = [];
   let sequence = 0;
   const nextId = (prefix) => `${prefix}-${++sequence}`;
 
@@ -112,7 +113,52 @@ export function createInMemoryPrisma() {
         return removed;
       },
     },
+    budget: {
+      findMany: async ({ where, orderBy, include } = {}) =>
+        sortRecords(
+          budgets.filter((b) => matchesWhere(b, where)),
+          orderBy
+        ).map((b) => withCategory(b, include)),
+      findFirst: async ({ where, include }) => {
+        const budget = budgets.find((b) => matchesWhere(b, where));
+        return budget ? withCategory(budget, include) : null;
+      },
+      create: async ({ data, include }) => {
+        assertUniqueBudget(budgets, data);
+        const now = new Date();
+        const budget = { id: nextId('bud'), createdAt: now, updatedAt: now, ...data };
+        budgets.push(budget);
+        return withCategory(budget, include);
+      },
+      update: async ({ where, data, include }) => {
+        const index = budgets.findIndex((b) => b.id === where.id);
+        const updated = { ...budgets[index], ...data, updatedAt: new Date() };
+        assertUniqueBudget(budgets, updated);
+        budgets[index] = updated;
+        return withCategory(updated, include);
+      },
+      delete: async ({ where }) => {
+        const index = budgets.findIndex((b) => b.id === where.id);
+        const [removed] = budgets.splice(index, 1);
+        return removed;
+      },
+    },
   };
+}
+
+// Reproduce el @@unique([userId, categoryId, month, year]) del esquema.
+function assertUniqueBudget(budgets, candidate) {
+  const duplicate = budgets.some(
+    (b) =>
+      b.id !== candidate.id &&
+      b.userId === candidate.userId &&
+      b.categoryId === candidate.categoryId &&
+      b.month === candidate.month &&
+      b.year === candidate.year
+  );
+  if (duplicate) {
+    throw Object.assign(new Error('Unique constraint failed'), { code: 'P2002' });
+  }
 }
 
 let userCounter = 0;
