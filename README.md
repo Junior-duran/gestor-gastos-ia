@@ -118,7 +118,7 @@ gestor-gastos-ia/
 | **Gastos** | `GET/POST /api/expenses` · `PUT/DELETE /api/expenses/:id` | CRUD con filtros por fecha/categoría y paginación. |
 | **Presupuestos** | `GET/POST /api/budgets` · `PUT/DELETE /api/budgets/:id` | Presupuestos mensuales únicos por categoría. |
 | **Reportes** | `GET /api/reports/monthly` · `/by-category` · `/budget-status` | Agregaciones anuales, por categoría y avance de presupuestos. |
-| **IA Local (Ollama)** | `GET /api/ai/status` · `POST /api/ai/classify` · `POST /api/ai/receipt` | Estado de modelos, clasificación de gastos y lectura de tickets por foto. |
+| **IA Local (Ollama)** | `GET /api/ai/status` · `POST /api/ai/classify` · `POST /api/ai/receipt` · `GET /api/ai/summary` | Estado de modelos, clasificación de gastos, lectura de tickets y resumen mensual con alertas (protegidos con JWT). |
 
 ---
 
@@ -128,10 +128,14 @@ gestor-gastos-ia/
 2. [Configuración de Entorno, Variables y Secretos](docs/entorno-y-configuracion.md)
 3. [Pipeline CI/CD, Protección de Ramas y Guía de Despliegue](docs/despliegue-y-cicd.md)
 4. [Guía de Uso y Flujo de Colaboración del Equipo](docs/uso-y-colaboracion.md)
-5. [Guía de Contribución, Estándares de Git y Proceso FRC](CONTRIBUTING.md)
-6. **Historial de Solicitudes de Cambio (FRC / CCB):**
+5. [Guion Paso a Paso para la Demostración en Vivo](docs/guion-demo.md)
+6. [Guía de Contribución, Estándares de Git y Proceso FRC](CONTRIBUTING.md)
+7. **Historial de Solicitudes de Cambio (FRC / CCB):**
    - [FRC-001: Migración a Ollama Local](docs/cambios/FRC-001-migracion-ia-local-ollama.md)
    - [FRC-002: Servicio Ollama y Endpoint de Estado](docs/cambios/FRC-002-servicio-ollama-y-estado-ia.md)
    - [FRC-003: Clasificación Automática de Gastos](docs/cambios/FRC-003-clasificacion-automatica-gastos.md)
    - [FRC-004: Lectura de Tickets por Visión Local](docs/cambios/FRC-004-lectura-tickets-vision-local.md)
-   - [FRC-005: Integración Full Stack y Producción v1.0.0](docs/cambios/FRC-005-integracion-fullstack-y-produccion.md)
+   - [FRC-005: Resumen Mensual y Alertas con IA](docs/cambios/FRC-005-resumen-mensual-y-alertas-ia.md)
+   - [FRC-006: Autenticación JWT y Timeout en Rutas de IA](docs/cambios/FRC-006-autenticacion-jwt-y-timeout-ia.md)
+   - [FRC-007: Guion de Demostración y Resumen en Servidor](docs/cambios/FRC-007-guion-demo-y-resumen-servidor.md)
+   - [FRC-008: Integración Full Stack y Lanzamiento v1.0.0](docs/cambios/FRC-008-integracion-fullstack-y-lanzamiento-v1.md)

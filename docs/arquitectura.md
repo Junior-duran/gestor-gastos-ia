@@ -5,7 +5,7 @@
 **Gestor de Gastos con Inteligencia Artificial** sigue una arquitectura de tres capas contenerizadas más la integración segura con un proveedor externo de IA:
 
 1. **Capa de Presentación (`frontend/`):** Aplicación SPA construida con **React 18**, **Vite** y **Tailwind CSS** (diseño Neo-Dark con `LoginPage`, `RegisterPage`, `DashboardPage` con gráficos `Recharts`, `ExpensesPage` y `BudgetsPage`). En producción se sirve desde un contenedor **Nginx Alpine** que resuelve rutas SPA (`React Router`), permite cargas de tickets de hasta 10 MB y actúa como proxy inverso hacia `/api`.
-2. **Capa de Negocio e IA (`backend/`):** API REST en **Node.js 20 + Express** encargada de autenticación con **JWT** (`/api/auth`), categorías con auto-seed (`/api/categories`), gastos (`/api/expenses`), presupuestos (`/api/budgets`), reportes agregados (`/api/reports`), acceso a datos mediante **Prisma ORM** y comunicación directa con el servidor local de IA **Ollama** (`/api/ai/status`, `/api/ai/classify`, `/api/ai/receipt`).
+2. **Capa de Negocio e IA (`backend/`):** API REST en **Node.js 20 + Express** encargada de autenticación con **JWT** (`/api/auth`), categorías con auto-seed (`/api/categories`), gastos (`/api/expenses`), presupuestos (`/api/budgets`), reportes agregados (`/api/reports`), acceso a datos mediante **Prisma ORM** y comunicación directa con el servidor local de IA **Ollama** (`/api/ai/status`, `/api/ai/classify`, `/api/ai/receipt`, `/api/ai/summary` protegidos con JWT y timeout de 90s).
 3. **Capa de Persistencia (`db`):** Motor relacional **PostgreSQL 16** ejecutado en su propio contenedor con volumen persistente (`gestor_gastos_postgres_data`) dentro de la red interna `gestor_gastos_network`.
 
 ---

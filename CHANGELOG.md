@@ -7,12 +7,18 @@ y este proyecto se adhiere a [Semantic Versioning (SemVer)](https://semver.org/l
 
 ## [1.0.0] - 2026-12-05
 
+### Added
+- **Rol 2 (IA y Datos – PRs #9, #11 y #13 / `FRC-005`, `FRC-006`, `FRC-007`):**
+  - Resumen mensual determinista con alertas de presupuesto y recomendaciones generadas con Ollama y persistidas en `AiRecommendation` (`GET /api/ai/summary`).
+  - Protección JWT obligatoria en todas las rutas `/api/ai/*`, control de timeout de 90s hacia Ollama y formato unificado de errores.
+  - Guion oficial de demostración paso a paso en `docs/guion-demo.md` con imagen de prueba `docs/demo/ticket-ejemplo.jpg`.
+
 ### Changed
-- **Rol 3 (DevOps – `FRC-005`):**
+- **Rol 3 (DevOps – `FRC-008`):**
   - `backend/Dockerfile`: Ejecución automática e idempotente de `npm run prisma:seed` al iniciar el contenedor para garantizar las 9 categorías base.
-  - `frontend/nginx.conf.template`: Configuración de `client_max_body_size 10M` (soporte para fotos de tickets de hasta 5 MB en base64) y `proxy_read_timeout 120s` para inferencia local en Ollama.
+  - `frontend/nginx.conf.template`: Configuración de `client_max_body_size 10M` (soporte para fotos de tickets de hasta 5 MB en base64) y `proxy_read_timeout 120s` (superior al timeout de 90s de Ollama).
   - Actualización de versión a `1.0.0` en `backend`, `frontend` y `/api/health`.
-  - Documentación técnica final actualizada con todos los endpoints REST, pantallas y registros formales `FRC-002` a `FRC-005`.
+  - Documentación técnica final actualizada con todos los endpoints REST, pantallas y registros formales `FRC-001` a `FRC-008`.
 
 ## [0.3.0] - 2026-12-05
 
