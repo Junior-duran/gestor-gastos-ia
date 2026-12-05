@@ -25,7 +25,7 @@ export default function ConfirmDialog({
 
   return (
     <Modal title={title} onClose={onCancel}>
-      <p className="text-sm text-slate-300">{message}</p>
+      <p className="text-sm text-zinc-300">{message}</p>
       <div className="mt-4">
         <Alert>{error}</Alert>
       </div>

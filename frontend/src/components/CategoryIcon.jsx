@@ -34,8 +34,7 @@ export default function CategoryIcon({ category, size = 'md' }) {
   const { box, icon } = SIZES[size] || SIZES.md;
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center ${box}`}
-      style={{ backgroundColor: `${category?.color || '#64748B'}26`, color: category?.color }}
+      className={`inline-flex shrink-0 items-center justify-center bg-white/[0.06] text-zinc-300 ${box}`}
     >
       <Icon className={icon} aria-hidden="true" />
     </span>

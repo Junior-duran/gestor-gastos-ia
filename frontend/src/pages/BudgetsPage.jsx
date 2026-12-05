@@ -17,19 +17,19 @@ import {
 
 function Totals({ totals }) {
   const items = [
-    { label: 'Presupuesto total', value: totals.budget, className: 'text-slate-100' },
-    { label: 'Gastado', value: totals.spent, className: 'text-violet-300' },
+    { label: 'Presupuesto total', value: totals.budget, className: 'text-zinc-100' },
+    { label: 'Gastado', value: totals.spent, className: 'text-zinc-100' },
     {
       label: 'Disponible',
       value: totals.remaining,
-      className: totals.remaining < 0 ? 'text-rose-400' : 'text-emerald-300',
+      className: totals.remaining < 0 ? 'text-red-400' : 'text-green-400',
     },
   ];
   return (
     <dl className="grid gap-4 sm:grid-cols-3">
       {items.map((item) => (
-        <div key={item.label} className="rounded-2xl border border-slate-800 bg-slate-800/40 p-4">
-          <dt className="text-sm text-slate-400">{item.label}</dt>
+        <div key={item.label} className="rounded-xl border border-white/10 bg-[#121215] p-4">
+          <dt className="text-sm text-zinc-400">{item.label}</dt>
           <dd className={`mt-1 text-xl font-bold tabular-nums tracking-tight ${item.className}`}>
             {formatMoney(item.value)}
           </dd>
@@ -52,7 +52,7 @@ function RowActions({ status, onEdit, onDelete }) {
       </Button>
       <Button
         variant="ghost"
-        className="px-2 hover:text-rose-400"
+        className="px-2 hover:text-red-400"
         onClick={() => onDelete(status)}
         aria-label={`Eliminar presupuesto de ${status.category.name}`}
       >
@@ -97,8 +97,8 @@ export default function BudgetsPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-100">Presupuestos</h1>
-          <p className="text-sm text-slate-400">Límites de gasto por categoría · {periodLabel}</p>
+          <h1 className="text-2xl font-bold text-zinc-100">Presupuestos</h1>
+          <p className="text-sm text-zinc-400">Límites de gasto por categoría · {periodLabel}</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <PeriodPicker period={period} onChange={setPeriod} />

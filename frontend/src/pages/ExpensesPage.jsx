@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import ConfirmDialog from '../components/ConfirmDialog';
 import ExpenseForm from '../components/expenses/ExpenseForm';
@@ -66,7 +67,7 @@ function Pagination({ pagination, onPageChange }) {
   if (pagination.totalPages <= 1) return null;
   return (
     <nav aria-label="Paginación" className="mt-4 flex items-center justify-between text-sm">
-      <span className="text-slate-400">
+      <span className="text-zinc-400">
         Página {pagination.page} de {pagination.totalPages}
       </span>
       <div className="flex gap-2">
@@ -96,12 +97,17 @@ export default function ExpensesPage() {
   const categories = categoriesState.data || [];
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [page, setPage] = useState(1);
-  const [editing, setEditing] = useState(null);
+  // "?nuevo=1" (botón "Nuevo gasto" del resumen) abre directamente el formulario.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [editing, setEditing] = useState(() => (searchParams.get('nuevo') ? 'new' : null));
   const [deleting, setDeleting] = useState(null);
 
   const loader = useCallback(() => listExpenses(toQueryParams(filters, page)), [filters, page]);
   const { data, loading, error, reload } = useAsyncData(loader);
-  const closeForm = useCallback(() => setEditing(null), []);
+  const closeForm = useCallback(() => {
+    setEditing(null);
+    if (searchParams.has('nuevo')) setSearchParams({}, { replace: true });
+  }, [searchParams, setSearchParams]);
   const closeDelete = useCallback(() => setDeleting(null), []);
 
   function updateFilter(name, value) {
@@ -120,7 +126,7 @@ export default function ExpensesPage() {
     } else {
       await updateExpense(editing.id, payload);
     }
-    setEditing(null);
+    closeForm();
     reload();
   }
 
@@ -138,8 +144,8 @@ export default function ExpensesPage() {
     <div className="space-y-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-slate-100">Gastos</h1>
-          <p className="text-sm text-slate-400">Registra, filtra y edita tus gastos.</p>
+          <h1 className="text-2xl font-bold text-zinc-100">Gastos</h1>
+          <p className="text-sm text-zinc-400">Registra, filtra y edita tus gastos.</p>
         </div>
         <Button onClick={() => setEditing('new')} disabled={categories.length === 0}>
           <Plus className="h-4 w-4" aria-hidden="true" />
@@ -160,7 +166,7 @@ export default function ExpensesPage() {
         title="Listado"
         action={
           data && (
-            <span className="text-sm text-slate-400">
+            <span className="text-sm text-zinc-400">
               {data.pagination.total} {data.pagination.total === 1 ? 'gasto' : 'gastos'}
             </span>
           )

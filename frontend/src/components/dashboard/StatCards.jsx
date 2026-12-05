@@ -1,122 +1,100 @@
-import {
-  CircleDollarSign,
-  ListOrdered,
-  PiggyBank,
-  TrendingDown,
-  TrendingUp,
-  Wallet,
-} from 'lucide-react';
+import { ArrowDown, ArrowUp } from 'lucide-react';
 import { formatMoney, MONTH_NAMES } from '../../lib/format';
 
-// Variación porcentual contra el mes anterior del mismo año (null si no hay con qué comparar).
+const CHIP_TONES = {
+  neutral: 'bg-white/10 text-zinc-200',
+  positive: 'bg-green-500/15 text-green-400',
+  negative: 'bg-red-500/15 text-red-400',
+};
+
+export function Chip({ tone = 'neutral', children }) {
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-semibold tabular-nums ${CHIP_TONES[tone]}`}
+    >
+      {children}
+    </span>
+  );
+}
+
+function StatCard({ label, value, chip, highlight = false, valueClass = 'text-white' }) {
+  return (
+    <div
+      className={`rounded-xl border bg-[#121215] p-5 ${highlight ? 'border-green-500/40' : 'border-white/10'}`}
+    >
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-sm text-zinc-400">{label}</span>
+        {chip}
+      </div>
+      <p
+        className={`mt-3 text-[28px] font-semibold leading-none tracking-tight tabular-nums ${valueClass}`}
+      >
+        {value}
+      </p>
+    </div>
+  );
+}
+
+// Variación contra el mes anterior del mismo año (null si no hay con qué comparar).
 function monthOverMonth(months, month, currentTotal) {
   if (month <= 1) return null;
   const previous = months[month - 2]?.total || 0;
   if (previous <= 0) return null;
   return {
     change: Math.round(((currentTotal - previous) / previous) * 100),
-    previousName: MONTH_NAMES[month - 2].toLowerCase(),
+    previousName: MONTH_NAMES[month - 2].slice(0, 3).toLowerCase(),
   };
 }
 
-function SpentCard({ total, comparison }) {
-  const isUp = comparison && comparison.change > 0;
-  const TrendIcon = isUp ? TrendingUp : TrendingDown;
+function SpentChip({ comparison }) {
+  if (!comparison) return null;
+  const Arrow = comparison.change > 0 ? ArrowUp : ArrowDown;
   return (
-    <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-400 via-emerald-500 to-emerald-700 p-5 text-slate-950 shadow-lg shadow-emerald-950/40">
-      <Wallet
-        className="absolute -bottom-4 -right-4 h-28 w-28 text-emerald-950/10"
-        aria-hidden="true"
-      />
-      <p className="text-sm font-medium text-emerald-950/80">Gastado este mes</p>
-      <p className="mt-2 text-3xl font-bold tabular-nums tracking-tight">{formatMoney(total)}</p>
-      {comparison && (
-        <p className="mt-3 inline-flex items-center gap-1 rounded-full bg-emerald-950/15 px-2.5 py-1 text-xs font-semibold">
-          <TrendIcon className="h-3.5 w-3.5" aria-hidden="true" />
-          {comparison.change === 0
-            ? `Igual que en ${comparison.previousName}`
-            : `${Math.abs(comparison.change)}% ${isUp ? 'más' : 'menos'} que en ${comparison.previousName}`}
-        </p>
-      )}
-    </div>
+    <Chip>
+      <Arrow className="h-3 w-3" aria-hidden="true" />
+      {Math.abs(comparison.change)}% vs {comparison.previousName}
+    </Chip>
   );
 }
 
-function StatCard({ label, value, icon: Icon, accent, valueClass = 'text-slate-100', children }) {
-  return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-800/40 p-5 transition hover:border-slate-700">
-      <div className="flex items-center justify-between text-sm text-slate-400">
-        <span>{label}</span>
-        <span className={`flex h-8 w-8 items-center justify-center rounded-lg ${accent}`}>
-          <Icon className="h-4 w-4" aria-hidden="true" />
-        </span>
-      </div>
-      <p className={`mt-2 text-2xl font-bold tabular-nums tracking-tight ${valueClass}`}>{value}</p>
-      {children && <div className="mt-3 text-xs text-slate-400">{children}</div>}
-    </div>
-  );
-}
-
-function UsageBar({ percentage }) {
-  const exceeded = percentage > 100;
-  return (
-    <div className="h-1.5 overflow-hidden rounded-full bg-slate-700/60" aria-hidden="true">
-      <div
-        className={`h-full rounded-full ${exceeded ? 'bg-rose-500' : 'bg-violet-500'}`}
-        style={{ width: `${Math.min(percentage, 100)}%` }}
-      />
-    </div>
-  );
+function availableChip(budget, remaining) {
+  if (budget <= 0) return <Chip>Sin presupuesto</Chip>;
+  if (remaining < 0) return <Chip tone="negative">Excedido</Chip>;
+  return <Chip tone="positive">{((remaining / budget) * 100).toFixed(1)}% libre</Chip>;
 }
 
 export default function StatCards({ monthly, byCategory, budgets, period }) {
   const spent = byCategory.total;
-  const expenseCount = byCategory.categories.reduce((sum, category) => sum + category.count, 0);
   const { budget, remaining } = budgets.totals;
-  const usage = budget > 0 ? Math.round((budgets.totals.spent / budget) * 100) : 0;
+  const budgetCount = budgets.budgets.length;
 
   return (
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <SpentCard total={spent} comparison={monthOverMonth(monthly.months, period.month, spent)} />
-
+    <div className="grid gap-4 md:grid-cols-3">
+      <StatCard
+        label="Gastado este mes"
+        value={formatMoney(spent)}
+        highlight
+        chip={<SpentChip comparison={monthOverMonth(monthly.months, period.month, spent)} />}
+      />
       <StatCard
         label="Presupuesto del mes"
         value={formatMoney(budget)}
-        icon={PiggyBank}
-        accent="bg-violet-500/15 text-violet-300"
-      >
-        {budget > 0 ? (
-          <div className="space-y-1.5">
-            <UsageBar percentage={usage} />
-            <p>{usage}% usado</p>
-          </div>
-        ) : (
-          'Sin presupuestos definidos'
-        )}
-      </StatCard>
-
+        chip={
+          budgetCount > 0 ? (
+            <Chip tone="positive">
+              {budgetCount} {budgetCount === 1 ? 'categoría' : 'categorías'}
+            </Chip>
+          ) : (
+            <Chip>Sin definir</Chip>
+          )
+        }
+      />
       <StatCard
         label="Disponible"
         value={formatMoney(remaining)}
-        icon={CircleDollarSign}
-        accent={
-          remaining < 0 ? 'bg-rose-500/15 text-rose-300' : 'bg-emerald-500/15 text-emerald-300'
-        }
-        valueClass={remaining < 0 ? 'text-rose-300' : 'text-slate-100'}
-      >
-        {budget === 0 && 'Define presupuestos para calcularlo'}
-        {budget > 0 && remaining < 0 && 'Superaste el presupuesto del mes'}
-        {budget > 0 && remaining >= 0 && `${100 - usage}% del presupuesto sin usar`}
-      </StatCard>
-
-      <StatCard
-        label="Gastos registrados"
-        value={expenseCount}
-        icon={ListOrdered}
-        accent="bg-violet-500/15 text-violet-300"
-      >
-        {expenseCount > 0 && `Promedio por gasto: ${formatMoney(spent / expenseCount)}`}
-      </StatCard>
+        valueClass={remaining < 0 ? 'text-red-400' : 'text-white'}
+        chip={availableChip(budget, remaining)}
+      />
     </div>
   );
 }
