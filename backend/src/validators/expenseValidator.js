@@ -1,25 +1,22 @@
-const { buildResult, parseDate, parsePositiveInt, trimmedString } = require('./common');
+const {
+  AMOUNT_ERROR,
+  buildResult,
+  parseAmount,
+  parseDate,
+  parsePositiveInt,
+  trimmedString,
+} = require('./common');
 
-const MAX_AMOUNT = 9999999999.99; // Decimal(12, 2)
-const AMOUNT_PATTERN = /^\d+(\.\d{1,2})?$/;
 const MAX_DESCRIPTION_LENGTH = 255;
 const MAX_MERCHANT_LENGTH = 120;
 const DEFAULT_PAGE_SIZE = 20;
 const MAX_PAGE_SIZE = 100;
 const EXPENSE_FIELDS = ['amount', 'description', 'merchant', 'date', 'categoryId'];
 
-function parseAmount(value) {
-  if (typeof value !== 'number' && typeof value !== 'string') return null;
-  const text = String(value).trim();
-  if (!AMOUNT_PATTERN.test(text)) return null;
-  const amount = Number(text);
-  return amount > 0 && amount <= MAX_AMOUNT ? amount : null;
-}
-
 function checkAmount(body, errors, value) {
   const amount = parseAmount(body.amount);
   if (amount === null) {
-    errors.amount = 'El monto debe ser mayor que 0 y tener como máximo 2 decimales';
+    errors.amount = AMOUNT_ERROR;
   } else {
     value.amount = amount;
   }

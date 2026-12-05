@@ -1,7 +1,7 @@
 const { getPrisma } = require('../utils/db');
 const { HttpError } = require('../utils/httpError');
 const { validateExpense, validateExpenseFilters } = require('../validators/expenseValidator');
-const { toCategoryResponse } = require('./categoryController');
+const { toCategoryResponse, assertCategoryExists } = require('./categoryController');
 
 const INCLUDE_CATEGORY = { category: true };
 const NEWEST_FIRST = [{ date: 'desc' }, { createdAt: 'desc' }];
@@ -32,13 +32,6 @@ async function findOwnExpense(prisma, id, userId) {
     throw new HttpError(404, 'El gasto no existe');
   }
   return expense;
-}
-
-async function assertCategoryExists(prisma, categoryId) {
-  const category = await prisma.category.findUnique({ where: { id: categoryId } });
-  if (!category) {
-    throw new HttpError(400, 'Datos del gasto inválidos', { categoryId: 'La categoría no existe' });
-  }
 }
 
 function buildListWhere(userId, filters) {
