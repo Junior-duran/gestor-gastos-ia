@@ -1,0 +1,68 @@
+const { monthRange, previousMonth, buildMonthlyStats, buildAlerts } = require('./spendingStats');
+
+const EMPTY_MONTH_SUMMARY = 'No hay gastos registrados en este mes.';
+
+function findExpenses(prisma, userId, range) {
+  return prisma.expense.findMany({
+    where: { userId, date: range },
+    select: { amount: true, categoryId: true },
+  });
+}
+
+function saveResult(prisma, userId, type, period, response) {
+  return prisma.aiRecommendation.create({
+    data: { type, prompt: period, response: JSON.stringify(response), userId },
+  });
+}
+
+// prisma se carga al usarse para que las pruebas no necesiten el cliente generado.
+function createMonthlyReport({ aiService, prisma } = {}) {
+  const db = () => prisma || require('../../config/prisma');
+
+  async function generate(userId, { month, year }) {
+    const client = db();
+    const previous = previousMonth(year, month);
+
+    const [expenses, previousExpenses, budgets, categories] = await Promise.all([
+      findExpenses(client, userId, monthRange(year, month)),
+      findExpenses(client, userId, monthRange(previous.year, previous.month)),
+      client.budget.findMany({
+        where: { userId, month, year },
+        select: { amount: true, categoryId: true },
+      }),
+      client.category.findMany({ select: { id: true, name: true } }),
+    ]);
+
+    const stats = buildMonthlyStats({ expenses, budgets, categories, previousExpenses });
+    const alerts = buildAlerts(stats.categories);
+    const period = `${year}-${String(month).padStart(2, '0')}`;
+
+    let ai = { summary: EMPTY_MONTH_SUMMARY, recommendations: [], model: null };
+    if (stats.count > 0) {
+      try {
+        ai = await aiService.summarizeMonth(stats, { month, year });
+      } catch (error) {
+        if (error.statusCode !== 503) throw error;
+        // Sin Ollama se devuelven igual las cifras y las alertas.
+        ai = { summary: null, recommendations: [], model: null, aiError: error.message };
+      }
+    }
+
+    if (ai.model) {
+      await saveResult(client, userId, 'monthly_summary', period, {
+        total: stats.total,
+        summary: ai.summary,
+        recommendations: ai.recommendations,
+      });
+    }
+    if (alerts.length > 0) {
+      await saveResult(client, userId, 'alert', period, alerts);
+    }
+
+    return { month, year, ...stats, alerts, ...ai };
+  }
+
+  return { generate };
+}
+
+module.exports = { createMonthlyReport, EMPTY_MONTH_SUMMARY };
