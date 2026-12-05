@@ -91,15 +91,15 @@ function buildApp({
   userId = USER_ID,
 } = {}) {
   const aiService = createAiService({ config, client });
+  const options = { monthlyReport: createMonthlyReport({ aiService, prisma }) };
+  if (userId) {
+    options.authenticate = (req, _res, next) => {
+      req.userId = userId;
+      next();
+    };
+  }
   const app = express();
-  app.use((req, _res, next) => {
-    if (userId) req.userId = userId;
-    next();
-  });
-  app.use(
-    '/api/ai',
-    createAiRouter(aiService, { monthlyReport: createMonthlyReport({ aiService, prisma }) })
-  );
+  app.use('/api/ai', createAiRouter(aiService, options));
   return app;
 }
 

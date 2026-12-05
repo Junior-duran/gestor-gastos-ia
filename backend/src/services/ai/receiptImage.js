@@ -1,3 +1,5 @@
+const { HttpError } = require('../../utils/httpError');
+
 const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 const SIGNATURES = [
@@ -11,11 +13,10 @@ const SIGNATURES = [
   },
 ];
 
-class InvalidImageError extends Error {
+class InvalidImageError extends HttpError {
   constructor(message) {
-    super(message);
+    super(400, message);
     this.name = 'InvalidImageError';
-    this.statusCode = 400;
   }
 }
 

@@ -1,6 +1,7 @@
 const { monthRange, previousMonth, buildMonthlyStats, buildAlerts } = require('./spendingStats');
 
 const EMPTY_MONTH_SUMMARY = 'No hay gastos registrados en este mes.';
+const AI_FAILURES = [503, 504];
 
 function findExpenses(prisma, userId, range) {
   return prisma.expense.findMany({
@@ -42,8 +43,8 @@ function createMonthlyReport({ aiService, prisma } = {}) {
       try {
         ai = await aiService.summarizeMonth(stats, { month, year });
       } catch (error) {
-        if (error.statusCode !== 503) throw error;
-        // Sin Ollama se devuelven igual las cifras y las alertas.
+        if (!AI_FAILURES.includes(error.status)) throw error;
+        // Sin respuesta de Ollama se devuelven igual las cifras y las alertas.
         ai = { summary: null, recommendations: [], model: null, aiError: error.message };
       }
     }
