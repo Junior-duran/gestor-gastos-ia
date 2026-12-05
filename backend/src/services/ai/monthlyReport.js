@@ -1,4 +1,5 @@
 const { monthRange, previousMonth, buildMonthlyStats, buildAlerts } = require('./spendingStats');
+const { buildSummaryText } = require('./monthlySummary');
 
 const EMPTY_MONTH_SUMMARY = 'No hay gastos registrados en este mes.';
 const AI_FAILURES = [503, 504];
@@ -38,21 +39,23 @@ function createMonthlyReport({ aiService, prisma } = {}) {
     const alerts = buildAlerts(stats.categories);
     const period = `${year}-${String(month).padStart(2, '0')}`;
 
-    let ai = { summary: EMPTY_MONTH_SUMMARY, recommendations: [], model: null };
+    const summary =
+      stats.count > 0 ? buildSummaryText(stats, { month, year }) : EMPTY_MONTH_SUMMARY;
+    let ai = { recommendations: [], model: null };
     if (stats.count > 0) {
       try {
-        ai = await aiService.summarizeMonth(stats, { month, year });
+        ai = await aiService.recommendSavings(stats, { month, year });
       } catch (error) {
         if (!AI_FAILURES.includes(error.status)) throw error;
-        // Sin respuesta de Ollama se devuelven igual las cifras y las alertas.
-        ai = { summary: null, recommendations: [], model: null, aiError: error.message };
+        // Sin respuesta de Ollama se devuelven igual el resumen, las cifras y las alertas.
+        ai = { recommendations: [], model: null, aiError: error.message };
       }
     }
 
     if (ai.model) {
       await saveResult(client, userId, 'monthly_summary', period, {
         total: stats.total,
-        summary: ai.summary,
+        summary,
         recommendations: ai.recommendations,
       });
     }
@@ -60,7 +63,7 @@ function createMonthlyReport({ aiService, prisma } = {}) {
       await saveResult(client, userId, 'alert', period, alerts);
     }
 
-    return { month, year, ...stats, alerts, ...ai };
+    return { month, year, ...stats, alerts, summary, ...ai };
   }
 
   return { generate };
