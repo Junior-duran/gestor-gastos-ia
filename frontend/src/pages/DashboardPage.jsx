@@ -1,55 +1,25 @@
 import { useCallback, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { CircleDollarSign, ListOrdered, PiggyBank, Wallet } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import BudgetProgress from '../components/BudgetProgress';
 import CategoryChart from '../components/charts/CategoryChart';
 import MonthlyChart from '../components/charts/MonthlyChart';
+import StatCards from '../components/dashboard/StatCards';
 import PeriodPicker from '../components/PeriodPicker';
 import { Alert, Button, Card, EmptyState, Spinner } from '../components/ui';
 import { useAsyncData } from '../hooks/useAsyncData';
-import { currentPeriod, formatMoney, MONTH_NAMES } from '../lib/format';
+import { currentPeriod, MONTH_NAMES } from '../lib/format';
 import { getBudgetStatus, getCategoryReport, getMonthlyReport } from '../services/finance';
 
-function StatCard({ label, value, icon: Icon, accent = 'text-emerald-400' }) {
-  return (
-    <div className="rounded-2xl border border-slate-800 bg-slate-800/40 p-5">
-      <div className="flex items-center justify-between text-sm text-slate-400">
-        <span>{label}</span>
-        <Icon className={`h-5 w-5 ${accent}`} aria-hidden="true" />
-      </div>
-      <p className="mt-2 text-2xl font-bold text-slate-100">{value}</p>
-    </div>
-  );
-}
+const DASHBOARD_BUDGET_LIMIT = 5;
 
 function DashboardContent({ data, period }) {
   const { monthly, byCategory, budgets } = data;
-  const expenseCount = byCategory.categories.reduce((sum, category) => sum + category.count, 0);
-  const remaining = budgets.totals.remaining;
+  const visibleBudgets = budgets.budgets.slice(0, DASHBOARD_BUDGET_LIMIT);
 
   return (
     <>
-      <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <StatCard label="Gastado este mes" value={formatMoney(byCategory.total)} icon={Wallet} />
-        <StatCard
-          label="Presupuesto del mes"
-          value={formatMoney(budgets.totals.budget)}
-          icon={PiggyBank}
-          accent="text-violet-400"
-        />
-        <StatCard
-          label="Disponible"
-          value={formatMoney(remaining)}
-          icon={CircleDollarSign}
-          accent={remaining < 0 ? 'text-rose-400' : 'text-emerald-400'}
-        />
-        <StatCard
-          label="Gastos registrados"
-          value={expenseCount}
-          icon={ListOrdered}
-          accent="text-violet-400"
-        />
-      </div>
+      <StatCards monthly={monthly} byCategory={byCategory} budgets={budgets} period={period} />
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Card title={`Gastos por mes · ${period.year}`} className="lg:col-span-2">
@@ -64,10 +34,25 @@ function DashboardContent({ data, period }) {
         </Card>
       </div>
 
-      <Card title="Presupuestos del mes">
+      <Card
+        title="Presupuestos del mes"
+        action={
+          budgets.budgets.length > 0 && (
+            <Link
+              to="/presupuestos"
+              className="inline-flex items-center gap-1 text-sm font-medium text-emerald-400 hover:text-emerald-300"
+            >
+              {budgets.budgets.length > DASHBOARD_BUDGET_LIMIT
+                ? `Ver los ${budgets.budgets.length}`
+                : 'Administrar'}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+          )
+        }
+      >
         {budgets.budgets.length > 0 ? (
           <div className="space-y-5">
-            {budgets.budgets.map((status) => (
+            {visibleBudgets.map((status) => (
               <BudgetProgress key={status.budgetId} status={status} />
             ))}
           </div>

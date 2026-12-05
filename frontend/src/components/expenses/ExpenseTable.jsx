@@ -28,8 +28,8 @@ export default function ExpenseTable({ expenses, onEdit, onDelete }) {
         </thead>
         <tbody className="divide-y divide-slate-800">
           {expenses.map((expense) => (
-            <tr key={expense.id} className="text-slate-200">
-              <td className="whitespace-nowrap py-3 pr-4 text-slate-400">
+            <tr key={expense.id} className="group text-slate-200 transition hover:bg-slate-800/40">
+              <td className="whitespace-nowrap py-3 pl-2 pr-4 tabular-nums text-slate-400">
                 {formatDate(expense.date)}
               </td>
               <td className="py-3 pr-4">
@@ -37,15 +37,15 @@ export default function ExpenseTable({ expenses, onEdit, onDelete }) {
                 {expense.merchant && <p className="text-xs text-slate-500">{expense.merchant}</p>}
               </td>
               <td className="py-3 pr-4">
-                <span className="flex items-center gap-2">
-                  <CategoryIcon category={expense.category} />
+                <span className="inline-flex items-center gap-2 rounded-full border border-slate-700/70 bg-slate-900/60 py-0.5 pl-0.5 pr-3 text-xs font-medium text-slate-300">
+                  <CategoryIcon category={expense.category} size="sm" />
                   {expense.category?.name}
                 </span>
               </td>
-              <td className="whitespace-nowrap py-3 pr-4 text-right font-semibold text-slate-100">
+              <td className="whitespace-nowrap py-3 pr-4 text-right font-semibold tabular-nums text-slate-100">
                 {formatMoney(expense.amount)}
               </td>
-              <td className="whitespace-nowrap py-3 text-right">
+              <td className="whitespace-nowrap py-3 pr-2 text-right opacity-70 transition group-hover:opacity-100 group-focus-within:opacity-100">
                 <Button
                   variant="ghost"
                   className="px-2"
