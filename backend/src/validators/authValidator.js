@@ -1,3 +1,5 @@
+const { buildResult } = require('./common');
+
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const MIN_PASSWORD_LENGTH = 8;
 const MAX_PASSWORD_LENGTH = 72; // límite de bcrypt
@@ -5,10 +7,6 @@ const MAX_NAME_LENGTH = 100;
 
 function normalizeEmail(email) {
   return typeof email === 'string' ? email.trim().toLowerCase() : '';
-}
-
-function result(errors, value) {
-  return Object.keys(errors).length > 0 ? { errors, value: null } : { errors: null, value };
 }
 
 function validateRegister(body = {}) {
@@ -33,7 +31,7 @@ function validateRegister(body = {}) {
     errors.password = `La contraseña no puede superar ${MAX_PASSWORD_LENGTH} caracteres`;
   }
 
-  return result(errors, { name, email, password });
+  return buildResult(errors, { name, email, password });
 }
 
 function validateLogin(body = {}) {
@@ -48,7 +46,7 @@ function validateLogin(body = {}) {
     errors.password = 'La contraseña es obligatoria';
   }
 
-  return result(errors, { email, password });
+  return buildResult(errors, { email, password });
 }
 
 module.exports = { validateRegister, validateLogin };
