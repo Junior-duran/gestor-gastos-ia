@@ -1,3 +1,4 @@
+const { HttpError } = require('../../utils/httpError');
 const { getAiConfig } = require('./aiConfig');
 const { createOllamaClient } = require('./ollamaClient');
 const { DEFAULT_CATEGORIES, FALLBACK_CATEGORY } = require('./categories');
@@ -12,12 +13,28 @@ const { buildSummaryMessages, summarySchema, parseSummary } = require('./monthly
 // En textos largos el modelo pequeño tiende a repetirse; se limita y se penaliza la repetición.
 const SUMMARY_OPTIONS = { num_predict: 400, repeat_penalty: 1.15 };
 
-class AiUnavailableError extends Error {
-  constructor(cause) {
-    super(`No se pudo conectar con Ollama: ${cause.message}`);
+class AiUnavailableError extends HttpError {
+  constructor(message) {
+    super(503, message);
     this.name = 'AiUnavailableError';
-    this.statusCode = 503;
   }
+}
+
+class AiTimeoutError extends HttpError {
+  constructor() {
+    super(504, 'La IA tardó demasiado en responder. Inténtalo de nuevo en unos segundos.');
+    this.name = 'AiTimeoutError';
+  }
+}
+
+function toAiError(error, model) {
+  if (error.name === 'TimeoutError' || error.name === 'AbortError') return new AiTimeoutError();
+  if (error.status_code === 404) {
+    return new AiUnavailableError(
+      `El modelo ${model} no está instalado en Ollama. Ejecuta: ollama pull ${model}`
+    );
+  }
+  return new AiUnavailableError(`No se pudo conectar con Ollama: ${error.message}`);
 }
 
 // Ollama lista los modelos con etiqueta (llama3.2:latest); sin etiqueta se asume latest.
@@ -80,7 +97,7 @@ function createAiService({ config = getAiConfig(), client } = {}) {
       });
       return response.message.content;
     } catch (error) {
-      throw new AiUnavailableError(error);
+      throw toAiError(error, model);
     }
   }
 
@@ -117,4 +134,10 @@ function createAiService({ config = getAiConfig(), client } = {}) {
   return { getStatus, classifyExpense, readReceipt, summarizeMonth };
 }
 
-module.exports = { createAiService, normalizeModelName, isModelInstalled, AiUnavailableError };
+module.exports = {
+  createAiService,
+  normalizeModelName,
+  isModelInstalled,
+  AiUnavailableError,
+  AiTimeoutError,
+};
