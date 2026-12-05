@@ -1,7 +1,22 @@
 const express = require('express');
 const { createAiService } = require('../services/ai/aiService');
+const { parseReceiptImage } = require('../services/ai/receiptImage');
 
 const MAX_DESCRIPTION_LENGTH = 300;
+
+function isValidCategoryList(categories) {
+  return (
+    categories === undefined ||
+    (Array.isArray(categories) &&
+      categories.length > 0 &&
+      categories.every((c) => typeof c === 'string' && c.trim()))
+  );
+}
+
+function sendError(err, res, next) {
+  if (err.statusCode) return res.status(err.statusCode).json({ error: err.message });
+  return next(err);
+}
 
 function validateClassifyBody(body = {}) {
   const { description, amount, merchant, categories } = body;
@@ -18,12 +33,7 @@ function validateClassifyBody(body = {}) {
   if (merchant !== undefined && typeof merchant !== 'string') {
     return 'El comercio debe ser texto.';
   }
-  if (
-    categories !== undefined &&
-    (!Array.isArray(categories) ||
-      categories.length === 0 ||
-      categories.some((c) => typeof c !== 'string' || !c.trim()))
-  ) {
+  if (!isValidCategoryList(categories)) {
     return 'Las categorías deben ser una lista de textos.';
   }
   return null;
@@ -49,8 +59,22 @@ function createAiRouter(aiService = createAiService()) {
       );
       return res.status(200).json(result);
     } catch (err) {
-      if (err.statusCode) return res.status(err.statusCode).json({ error: err.message });
-      return next(err);
+      return sendError(err, res, next);
+    }
+  });
+
+  router.post('/receipt', async (req, res, next) => {
+    const { image, categories } = req.body || {};
+    if (!isValidCategoryList(categories)) {
+      return res.status(400).json({ error: 'Las categorías deben ser una lista de textos.' });
+    }
+
+    try {
+      const { base64 } = parseReceiptImage(image);
+      const result = await aiService.readReceipt(base64, categories);
+      return res.status(200).json(result);
+    } catch (err) {
+      return sendError(err, res, next);
     }
   });
 

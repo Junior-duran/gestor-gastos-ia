@@ -6,6 +6,7 @@ const {
   classificationSchema,
   parseClassification,
 } = require('./classifier');
+const { buildReceiptMessages, receiptSchema, parseReceipt } = require('./receiptReader');
 
 class AiUnavailableError extends Error {
   constructor(cause) {
@@ -23,6 +24,10 @@ function normalizeModelName(name) {
 function isModelInstalled(installedNames, wanted) {
   const target = normalizeModelName(wanted);
   return installedNames.some((name) => normalizeModelName(name) === target);
+}
+
+function withFallback(categories) {
+  return categories.includes(FALLBACK_CATEGORY) ? categories : [...categories, FALLBACK_CATEGORY];
 }
 
 function createAiService({ config = getAiConfig(), client } = {}) {
@@ -60,28 +65,42 @@ function createAiService({ config = getAiConfig(), client } = {}) {
     }
   }
 
-  async function classifyExpense(expense, categories = DEFAULT_CATEGORIES) {
-    const options = categories.includes(FALLBACK_CATEGORY)
-      ? categories
-      : [...categories, FALLBACK_CATEGORY];
-
-    let response;
+  async function chatJson(model, messages, format) {
     try {
-      response = await ollama.chat({
-        model: config.textModel,
-        messages: buildClassificationMessages(expense, options),
-        format: classificationSchema(options),
+      const response = await ollama.chat({
+        model,
+        messages,
+        format,
         options: { temperature: 0 },
         stream: false,
       });
+      return response.message.content;
     } catch (error) {
       throw new AiUnavailableError(error);
     }
-
-    return { ...parseClassification(response.message.content, options), model: config.textModel };
   }
 
-  return { getStatus, classifyExpense };
+  async function classifyExpense(expense, categories = DEFAULT_CATEGORIES) {
+    const options = withFallback(categories);
+    const content = await chatJson(
+      config.textModel,
+      buildClassificationMessages(expense, options),
+      classificationSchema(options)
+    );
+    return { ...parseClassification(content, options), model: config.textModel };
+  }
+
+  async function readReceipt(imageBase64, categories = DEFAULT_CATEGORIES) {
+    const options = withFallback(categories);
+    const content = await chatJson(
+      config.visionModel,
+      buildReceiptMessages(imageBase64, options),
+      receiptSchema(options)
+    );
+    return { ...parseReceipt(content, options), model: config.visionModel };
+  }
+
+  return { getStatus, classifyExpense, readReceipt };
 }
 
 module.exports = { createAiService, normalizeModelName, isModelInstalled, AiUnavailableError };
