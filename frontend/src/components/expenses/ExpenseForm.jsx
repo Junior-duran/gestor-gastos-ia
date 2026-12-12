@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import AiExpenseAssistant from './AiExpenseAssistant';
 import { Alert, Button, Field } from '../ui';
 import { getErrorMessage, getFieldErrors } from '../../services/apiError';
 import { toDateInput, todayInput } from '../../lib/format';
@@ -46,7 +47,9 @@ export default function ExpenseForm({ categories, expense, onSubmit, onCancel })
   const [serverError, setServerError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const updateField = (event) => setValues({ ...values, [event.target.name]: event.target.value });
+  // Forma funcional: la respuesta de la IA puede llegar mientras el usuario sigue escribiendo.
+  const applyValues = (changes) => setValues((previous) => ({ ...previous, ...changes }));
+  const updateField = ({ target }) => applyValues({ [target.name]: target.value });
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -73,6 +76,7 @@ export default function ExpenseForm({ categories, expense, onSubmit, onCancel })
 
   return (
     <form onSubmit={handleSubmit} noValidate className="space-y-4">
+      <AiExpenseAssistant values={values} categories={categories} onApply={applyValues} />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field
           label="Monto (RD$)"

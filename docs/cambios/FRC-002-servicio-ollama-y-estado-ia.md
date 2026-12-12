@@ -34,5 +34,5 @@
 | **Decisión del CCB** | **Aprobado** |
 | **Revisado y aprobado por** | Junior Durán (`2023-1146`) — Rol 3 (DevOps y Gestión de Configuración) |
 | **Fecha de resolución** | 2026-12-05 |
-| **Rama y Pull Request** | `feature/ai-ollama-service` → PR #2 fusionado en `main` (`91508fd`) |
+| **Rama y Pull Request** | `feature/ai-ollama-service` → PR #2 fusionado en `main` (`3c9fe93`) |
 | **Verificación** | ESLint, Prettier y 7 pruebas unitarias/integración en verde en GitHub Actions |

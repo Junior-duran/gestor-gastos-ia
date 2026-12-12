@@ -33,5 +33,5 @@
 | **Decisión del CCB** | **Aprobado** |
 | **Revisado y aprobado por** | Junior Durán (`2023-1146`) — Rol 3 (DevOps y Gestión de Configuración) |
 | **Fecha de resolución** | 2026-12-05 |
-| **Rama y Pull Request** | `feature/ai-expense-classification` → PR #4 fusionado en `main` (`b8fe166`) |
+| **Rama y Pull Request** | `feature/ai-expense-classification` → PR #4 fusionado en `main` (`3201091`) |
 | **Verificación** | ESLint, Prettier y 12 pruebas automatizadas aprobadas en GitHub Actions |

@@ -17,6 +17,11 @@ vi.mock('../services/finance', () => ({
   listExpenses: vi.fn(),
 }));
 
+vi.mock('../services/ai', () => ({
+  getAiStatus: vi.fn().mockResolvedValue({ reachable: true, ready: true }),
+  getAiSummary: vi.fn(),
+}));
+
 // jsdom no tiene medidas de layout: se da un tamaño fijo a los gráficos.
 vi.mock('recharts', async (importOriginal) => {
   const actual = await importOriginal();
