@@ -131,6 +131,8 @@ gestor-gastos-ia/
 5. [Guion Paso a Paso para la Demostración en Vivo](docs/guion-demo.md)
 6. [Guía de Contribución, Estándares de Git y Proceso FRC](CONTRIBUTING.md)
 7. **Historial de Solicitudes de Cambio (FRC / CCB):**
+   - [Matriz de trazabilidad: commits, FRC y PR](docs/cambios/TRAZABILIDAD.md)
+   - [FRC-000: Línea Base Inicial](docs/cambios/FRC-000-linea-base-inicial.md)
    - [FRC-001: Migración a Ollama Local](docs/cambios/FRC-001-migracion-ia-local-ollama.md)
    - [FRC-002: Servicio Ollama y Endpoint de Estado](docs/cambios/FRC-002-servicio-ollama-y-estado-ia.md)
    - [FRC-003: Clasificación Automática de Gastos](docs/cambios/FRC-003-clasificacion-automatica-gastos.md)
@@ -140,3 +142,5 @@ gestor-gastos-ia/
    - [FRC-007: Guion de Demostración y Resumen en Servidor](docs/cambios/FRC-007-guion-demo-y-resumen-servidor.md)
    - [FRC-008: Integración Full Stack y Lanzamiento v1.0.0](docs/cambios/FRC-008-integracion-fullstack-y-lanzamiento-v1.md)
    - [FRC-009: Conexión del Frontend con la API de IA](docs/cambios/FRC-009-conexion-frontend-api-ia.md)
+   - [FRC-010: Script de Arranque en Windows](docs/cambios/FRC-010-script-arranque-windows.md)
+   - [FRC-011: Identificación Retroactiva de Commits](docs/cambios/FRC-011-identificacion-retroactiva-commits.md)

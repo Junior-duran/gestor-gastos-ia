@@ -33,5 +33,5 @@
 | **Decisión del CCB** | **Aprobado** |
 | **Revisado y aprobado por** | Junior Durán (`2023-1146`) — Rol 3 (DevOps y Gestión de Configuración) |
 | **Fecha de resolución** | 2026-12-05 |
-| **Rama y Pull Request** | `feature/ai-receipt-reading` → PR #6 fusionado en `main` (`059337f`, etiquetado `v0.2.0`) |
+| **Rama y Pull Request** | `feature/ai-receipt-reading` → PR #6 fusionado en `main` (`d14ec68`, etiquetado `v0.2.0`) |
 | **Verificación** | 34 pruebas acumuladas del módulo de IA aprobadas + validación local con `qwen2.5vl:3b` |

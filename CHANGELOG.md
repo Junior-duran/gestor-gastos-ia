@@ -28,7 +28,7 @@ y este proyecto se adhiere a [Semantic Versioning (SemVer)](https://semver.org/l
 ## [0.3.0] - 2026-12-05
 
 ### Added
-- **Rol 1 (Desarrollo Full Stack – PR #7 / `FRC-005`):**
+- **Rol 1 (Desarrollo Full Stack – PR #7 / `FRC-008`):**
   - Autenticación completa con JWT (`/api/auth/register`, `/api/auth/login`, `/api/auth/me`) y protección de rutas.
   - Seed idempotente y consulta de las 9 categorías base (`/api/categories`).
   - CRUD completo de gastos con validaciones, filtros por rango de fecha y categoría, y paginación (`/api/expenses`).

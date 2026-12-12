@@ -8,7 +8,7 @@
 | **Título del cambio** | Sustitución de API externa (Google Gemini) por motor de IA local con **Ollama** |
 | **Fecha de solicitud** | 2026-11-28 |
 | **Solicitante** | Junior Durán (`2023-1146`) — Rol 3 (DevOps y Gestión de Configuración) |
-| **Línea Base origen** | `v0.1.0` (commit `5f86c3c`) |
+| **Línea Base origen** | `v0.1.0` (commit `8445c92`) |
 | **Línea Base destino** | `v0.1.1` |
 | **Tipo de cambio** | **Adaptativo** (ajuste tecnológico y de entorno de ejecución) |
 | **Prioridad** | **Alta** (define la interfaz de configuración antes del desarrollo del Rol 2) |
