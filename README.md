@@ -139,3 +139,4 @@ gestor-gastos-ia/
    - [FRC-006: Autenticación JWT y Timeout en Rutas de IA](docs/cambios/FRC-006-autenticacion-jwt-y-timeout-ia.md)
    - [FRC-007: Guion de Demostración y Resumen en Servidor](docs/cambios/FRC-007-guion-demo-y-resumen-servidor.md)
    - [FRC-008: Integración Full Stack y Lanzamiento v1.0.0](docs/cambios/FRC-008-integracion-fullstack-y-lanzamiento-v1.md)
+   - [FRC-009: Conexión del Frontend con la API de IA](docs/cambios/FRC-009-conexion-frontend-api-ia.md)

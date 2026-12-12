@@ -5,6 +5,11 @@ Todos los cambios notables de este proyecto se documentan en este archivo.
 El formato está basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/),
 y este proyecto se adhiere a [Semantic Versioning (SemVer)](https://semver.org/lang/es/).
 
+## [Unreleased]
+
+### Fixed
+- **`FRC-009`:** El frontend no llamaba a la API de IA. Ahora el formulario de gastos lee tickets y sugiere la categoría, y el Resumen muestra el estado de la IA, el resumen mensual, las alertas y las recomendaciones.
+
 ## [1.0.0] - 2026-12-05
 
 ### Added
