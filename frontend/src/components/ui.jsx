@@ -117,7 +117,7 @@ export function Modal({ title, onClose, children }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        className="w-full max-w-lg rounded-xl border border-white/10 bg-[#09090B] p-6 shadow-2xl"
+        className="max-h-full w-full max-w-lg overflow-y-auto rounded-xl border border-white/10 bg-[#09090B] p-6 shadow-2xl"
       >
         <div className="mb-5 flex items-center justify-between">
           <h2 id={titleId} className="text-lg font-semibold text-zinc-100">

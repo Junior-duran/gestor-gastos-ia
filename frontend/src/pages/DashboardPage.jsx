@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import CategoryChart from '../components/charts/CategoryChart';
 import MonthlyChart, { VISIBLE_MONTHS } from '../components/charts/MonthlyChart';
+import AiSummaryCard from '../components/dashboard/AiSummaryCard';
 import BudgetSummary from '../components/dashboard/BudgetSummary';
 import RecentExpenses from '../components/dashboard/RecentExpenses';
 import StatCards from '../components/dashboard/StatCards';
@@ -33,6 +34,8 @@ function DashboardContent({ data, period }) {
   return (
     <>
       <StatCards monthly={monthly} byCategory={byCategory} budgets={budgets} period={period} />
+
+      <AiSummaryCard key={`${period.year}-${period.month}`} period={period} />
 
       <div className="grid gap-4 lg:grid-cols-5">
         <Card
